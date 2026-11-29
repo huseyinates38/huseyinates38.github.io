@@ -30,6 +30,9 @@ SITE = ROOT / '_site'
 CFG = json.loads((ROOT / 'content/academic-updates.json').read_text())
 VISITING = json.loads((ROOT / 'content/visiting-2221.json').read_text())
 CONFERENCE = json.loads((ROOT / 'content/conference-biltek-2027.json').read_text())
+FUNDING = CFG['publication']['funding']
+CV_REVIEWED = max(VISITING['reviewed'], FUNDING['reviewed'])
+CV_DATE = FUNDING['reviewed_date'] if CV_REVIEWED == FUNDING['reviewed'] else {lang: VISITING['locales'][lang]['reviewed_date'] for lang in ('en', 'tr', 'de')}
 LANGS = ('en', 'tr', 'de')
 DOI = '10.1016/j.compedu.2026.105805'
 VISITING_PAGE = 'proposal-visiting-researchers-2221.html'
@@ -117,7 +120,7 @@ def static_checks(report):
         docs = {name: read(base / name) for name in (
             'index.html', 'publications.html', VISITING_PAGE, CONFERENCE_PAGE, 'research-network.html',
             'about.html', 'assistant.html', 'search.html', 'proposals.html',
-            'proposal-sciepi-feedback.html', 'team.html', 'project-space-debris.html',
+            'proposal-sciepi-feedback.html', 'team.html', 'project-space-debris.html', FUNDING['project_page'],
             'person-naomi-winstone.html', *[m['profile'] for m in MEMBERS],
             'person-moritz-krell.html', 'person-elena-novak.html')}
         pubs = docs['publications.html']
@@ -131,6 +134,14 @@ def static_checks(report):
         assert item['data-year'] == '2027' and text(item.select_one('.year')) == '2027'
         assert text(item.h3) == CFG['publication']['title']
         assert all(x in text(item) for x in ('Computers & Education', '258', '105805', DOI))
+        assert FUNDING['note'][lang] in text(item)
+        assert item.select_one('a[href="' + FUNDING['project_page'] + '#related-publication"]')
+        assert item.select_one('a[href="' + FUNDING['source_url'] + '"]')
+        linked = docs[FUNDING['project_page']].select_one('#related-publication')
+        assert linked and DOI in text(linked) and FUNDING['note'][lang] in text(linked)
+        assert linked.select_one('a[href="publications.html#' + item['id'] + '"]')
+        assert linked.select_one('time')['datetime'] == FUNDING['reviewed']
+        assert FUNDING['note'][lang] in text(docs['index.html'].select_one('#latest-academic-updates'))
         assert pubs.select_one('#pub-year option[value="2027"]')
         assert re.search(r'\b24\b', text(pubs.select_one('#pub-count')))
         assert docs['index.html'].select_one('a[href="publications.html#' + item['id'] + '"]')
@@ -194,7 +205,7 @@ def static_checks(report):
         assert 'CA25177' not in text(docs['proposal-sciepi-feedback.html'].select_one('.pagehero'))
         for kind in ('page', 'cv'):
             date = docs['about.html'].select_one(f'[data-record-date="{kind}"] time')
-            assert date and date['datetime'] == VISITING['reviewed'] and text(date) == VISITING['locales'][lang]['reviewed_date']
+            assert date and date['datetime'] == CV_REVIEWED and text(date) == CV_DATE[lang]
 
         # Protect the earlier roster and editorial corrections after the new final pass.
         assert len(docs['team.html'].select('#project-team-1002 .person-card')) == 4
@@ -239,6 +250,10 @@ def static_checks(report):
         assert facts['projects']['endueai']['url'] == 'research-network.html#cost-endueai'
         assert len(facts['publications']) == 24
         assert len([p for p in facts['publications'] if DOI in p['citation']]) == 1
+        paper_facts = next(p for p in facts['publications'] if DOI in p['citation'])
+        assert paper_facts['funding']['award'] == FUNDING['award']
+        assert any(FUNDING['award'] in r['text'] and r['url'] == FUNDING['project_page'] + '#related-publication' for r in kb['records'])
+        assert any(normalized(FUNDING['award']) in r['key'] and r['url'] == paper_facts['url'] for r in search)
         entries = [r for r in search if r['url'].split('#')[0] == VISITING_PAGE]
         assert entries and all(normalized(n) in ' '.join(r['key'] for r in entries) for n in NAMES)
         assert len([r for r in search if DOI in r['key'] and r['url'].startswith('publications.html#')]) == 1
@@ -270,8 +285,10 @@ def download_checks(expected_dois, report):
     paper = next(r for r in records if r['doi'].lower() == DOI)
     assert (str(paper['year']), paper['volume'], paper['article_number']) == ('2027', '258', '105805')
     assert paper['title'] == CFG['publication']['title']
+    assert paper['funding']['award'] == FUNDING['award'] and paper['funding']['source_url'] == FUNDING['source_url']
     bib = (downloads / 'selected-publications.bib').read_text()
     ris = (downloads / 'selected-publications.ris').read_text()
+    assert FUNDING['award'] in bib and FUNDING['award'] in ris
     bib_dois = re.findall(r'^\s*doi\s*=\s*\{([^}]+)\}', bib, re.M | re.I)
     ris_dois = re.findall(r'^DO\s+-\s+(.+)$', ris, re.M)
     for kind, values in [('BibTeX', bib_dois), ('RIS', ris_dois)]:
@@ -282,10 +299,11 @@ def download_checks(expected_dois, report):
     ns = {'w': 'http://schemas.openxmlformats.org/wordprocessingml/2006/main',
           'dcterms': 'http://purl.org/dc/terms/'}
     for lang, stem in [('en', 'Huseyin_Ates_Public_Academic_CV'), ('tr', 'Huseyin_Ates_Akademik_Ozgecmis_TR')]:
-        date = VISITING['locales'][lang]['reviewed_date']
+        date = CV_DATE[lang]
         pages = [p.extract_text() for p in PdfReader(downloads / (stem + '.pdf')).pages]
         assert len(pages) == 4 and all(date in p for p in pages), (lang, 'CV pages/date')
         all_text = '\n'.join(pages)
+        assert FUNDING['award'] in pages[1]
         assert normalized(CONFERENCE_TITLE) in normalized(' '.join(all_text.split())), (lang, 'conference missing from PDF CV')
         assert normalized(CONFERENCE['status'][lang]) in normalized(all_text), (lang, 'accepted status missing from PDF CV')
         assert DOI in all_text and all(x in all_text for x in ('CA25177', 'WG1', 'WG6'))
@@ -303,6 +321,7 @@ def download_checks(expected_dois, report):
                 doc_pages[-1] += ' '.join(t.text or '' for t in paragraph.findall('.//w:t', ns)) + '\n'
             assert len(doc_pages) == 4, (lang, 'DOCX page breaks')
             joined = '\n'.join(doc_pages)
+            assert FUNDING['award'] in doc_pages[1]
             assert normalized(CONFERENCE_TITLE) in normalized(' '.join(joined.split())), (lang, 'conference missing from DOCX CV')
             assert normalized(CONFERENCE['status'][lang]) in normalized(joined), (lang, 'accepted status missing from DOCX CV')
             assert DOI in joined and all(x in joined for x in ('CA25177', 'WG1', 'WG6'))
@@ -313,7 +332,7 @@ def download_checks(expected_dois, report):
                                    for n in archive.namelist() if re.fullmatch(r'word/footer\d+\.xml', n))
             assert date in footer_text, (lang, 'DOCX date')
             modified = ET.fromstring(archive.read('docProps/core.xml')).find('dcterms:modified', ns)
-            assert modified is not None and modified.text.startswith(VISITING['reviewed'])
+            assert modified is not None and modified.text.startswith(CV_REVIEWED)
         report['cv_pages'][lang] = 4
     report['publication_exports'] = 24
 

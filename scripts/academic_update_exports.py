@@ -97,6 +97,8 @@ def _bibliography(publication):
                 article_number=str(publication['article_number']),
                 publisher_url=publication['publisher_url'],
             )
+            if publication.get('funding'):
+                record['funding'] = {k: publication['funding'][k] for k in ('funder', 'award', 'source_url', 'reviewed', 'project_page')}
         records.append(record)
     if publication['doi'].lower() not in seen:
         raise ValueError('Add the new publication to the final HTML before exporting it')
@@ -127,6 +129,9 @@ def _bibliography(publication):
             fields.append(('volume', record['volume']))
         if record.get('article_number'):
             fields.append(('pages', record['article_number']))
+        funding = record.get('funding')
+        if funding:
+            fields.append(('note', 'Funding (publisher-deposited Crossref): ' + funding['funder'] + ' BAP ' + funding['award']))
         fields.extend([('doi', doi), ('url', 'https://doi.org/' + doi)])
         bib.append('@article{' + key + ',\n' + ',\n'.join(
             '  ' + name + ' = {' + value + '}' for name, value in fields) + '\n}')
@@ -138,6 +143,8 @@ def _bibliography(publication):
             lines.append('VL  - ' + record['volume'])
         if record.get('article_number'):
             lines.append('SP  - ' + record['article_number'])
+        if funding:
+            lines.append('N1  - Funding (publisher-deposited Crossref): ' + funding['funder'] + ' BAP ' + funding['award'])
         lines.extend(['DO  - ' + doi, 'UR  - https://doi.org/' + doi, 'ER  - '])
         ris.append('\n'.join(lines))
     DOWNLOADS.mkdir(parents=True, exist_ok=True)
@@ -198,7 +205,10 @@ def _cv_pages(publication, visiting, cost, reviewed, lang, baseline, conference)
     selected_heading = 'Selected publications' if lang == 'en' else 'Seçilmiş hakemli yayınlar'
     selected = next(i for i, (kind, value) in enumerate(pages[1])
                     if kind == 'h' and value == selected_heading)
-    pages[1].insert(selected + 1, ('p', _citation(publication)))
+    citation = _citation(publication)
+    if publication.get('funding'):
+        citation += ' ' + publication['funding']['cv_note'][lang]
+    pages[1].insert(selected + 1, ('p', citation))
 
     service_heading = ('Academic leadership and recognition' if lang == 'en'
                        else 'Akademik hizmet ve ödüller')
@@ -340,7 +350,7 @@ def update_downloads(publication, visiting, cost, reviewed='2026-11-25'):
     pages = {}
     documents.fonts()
     baseline = _baseline_cv_pages()
-    cv_reviewed = visiting.get('reviewed', reviewed)
+    cv_reviewed = max(visiting.get('reviewed', reviewed), publication.get('funding', {}).get('reviewed', ''))
     date.fromisoformat(cv_reviewed)
     with _dated_export(cv_reviewed):
         for lang, stem in stems.items():

@@ -89,6 +89,27 @@ def add_publication(docs, cfg, lang):
             stat.string = str(count)
     return pub_id, count
 
+ 
+def publication_funding(docs, cfg, lang, pub_id):
+    """Expose the publisher-deposited funding link without changing grant status."""
+    pub = cfg['publication']; funding = pub.get('funding')
+    if not funding:
+        return
+    note = e(funding['note'][lang])
+    project_url = funding['project_page']
+    source = anchor(funding['source_label'][lang], funding['source_url'])
+    project_link = anchor(funding['project_link'][lang], project_url + '#related-publication')
+    info = f'<p class="publication-update" lang="{lang}">{note} {project_link} · {source}</p>'
+    article = docs['publications.html'].select_one('#' + pub_id)
+    article.h3.parent.append(fragment(info).p)
+    home_card = docs['index.html'].select_one('#latest-academic-updates .academic-update-card')
+    home_card.append(fragment(f'<p lang="{lang}">{note} {project_link}</p>').p)
+    project_body = (f'<h3 lang="en">{e(pub["title"])}</h3><p>{e(pub["citation_author"])} '
+                    f'({pub["year"]}). {e(pub["journal"])}, {e(pub["volume"])}, {e(pub["article_number"])}.</p>'
+                    f'<p>{note}</p><p>{anchor(pub["doi"], "publications.html#" + pub_id)} · {source}</p>'
+                    + record_date(cfg['locales'][lang], funding['reviewed'], funding['reviewed_date'][lang]))
+    replace_section(docs[project_url], section(funding['project_heading'][lang], project_body, 'related-publication', 'section muted'))
+
 
 def visiting_page(docs, cfg, visiting, lang):
     labels = cfg['locales'][lang]; v = visiting['locales'][lang]
@@ -197,7 +218,11 @@ def update_about(docs, cfg, visiting, lang):
         for kind in ('page', 'cv'):
             date = sec.select_one(f'[data-record-date="{kind}"] time')
             if date:
-                date['datetime'] = visiting['reviewed']; date.string = visiting['locales'][lang]['reviewed_date']
+                funding = cfg['publication'].get('funding', {})
+                if funding.get('reviewed', '') > visiting['reviewed']:
+                    date['datetime'] = funding['reviewed']; date.string = funding['reviewed_date'][lang]
+                else:
+                    date['datetime'] = visiting['reviewed']; date.string = visiting['locales'][lang]['reviewed_date']
 
 
 def conference_sections(docs, conference, lang):
@@ -302,6 +327,10 @@ def refresh_derived(docs, cfg, visiting, conference, lang, pub_id):
             p['studies'] = [x for x in p.get('studies', []) if x['url'].split('#')[0] != VISITING_PAGE]
     facts['publications'] = [{'title': text(a.h3), 'year': text(a.select_one('.year')), 'citation': text(a),
                               'url': 'publications.html#' + a['id']} for a in docs['publications.html'].select('.publication')]
+    funding = cfg['publication'].get('funding')
+    if funding:
+        paper = next(p for p in facts['publications'] if p['url'] == 'publications.html#' + pub_id)
+        paper['funding'] = {k: funding[k] for k in ('funder', 'award', 'source_url', 'reviewed', 'project_page')}
     assistant.select_one('#assistant-facts').string = encoded(facts)
     kb = knowledge(docs)
     kb['language'] = lang
@@ -314,6 +343,10 @@ def refresh_derived(docs, cfg, visiting, conference, lang, pub_id):
         structured.append({'title': p['title'], 'url': p['url'], 'text': encoded({k: val for k, val in p.items() if k not in ('title', 'url')})})
     for p in facts.get('conferences', {}).values():
         structured.append({'title': p['title'], 'url': p['url'], 'text': encoded({k: val for k, val in p.items() if k not in ('title', 'url')})})
+    if funding:
+        structured.append({'title': funding['project_heading'][lang],
+                           'url': funding['project_page'] + '#related-publication',
+                           'text': text(docs[funding['project_page']].select_one('#related-publication'))})
     kb['records'] = structured + kb['records']
     assistant.select_one('#assistant-knowledge').string = encoded(kb)
     search = docs['search.html'].select_one('#site-search-data'); rows = json.loads(search.string)
@@ -330,7 +363,7 @@ def refresh_derived(docs, cfg, visiting, conference, lang, pub_id):
     pub = cfg['publication']
     rows.insert(0, {'title': pub['title'], 'url': rurl, 'category': 'publications', 'label': labels_search[lang],
                     'summary': f'{pub["citation_author"]} ({pub["year"]}). {pub["journal"]}, {pub["volume"]}, {pub["article_number"]}.',
-                    'key': normalized(' '.join([pub['title'], pub['doi'], pub['journal'], str(pub['year']), pub['summary'][lang]]))})
+                    'key': normalized(' '.join([pub['title'], pub['doi'], pub['journal'], str(pub['year']), pub['summary'][lang], funding['note'][lang] if funding else '']))})
     rows = [r for r in rows if r['url'] != conference['page']]
     rows.insert(0, {'title': conference['locales'][lang]['page_title'], 'url': conference['page'],
                    'category': 'publications', 'label': conference['locales'][lang]['accepted_heading'],
@@ -344,7 +377,12 @@ def main():
     cfg = json.loads((ROOT / 'content/academic-updates.json').read_text())
     visiting = json.loads((ROOT / 'content/visiting-2221.json').read_text())
     conference = json.loads((ROOT / 'content/conference-biltek-2027.json').read_text())
-    release_reviewed = max(cfg['reviewed'], visiting['reviewed'], conference['reviewed'])
+    funding = cfg['publication'].get('funding', {})
+    release_reviewed = max(cfg['reviewed'], visiting['reviewed'], conference['reviewed'], funding.get('reviewed', ''))
+    publication_pages = {'publications.html', 'index.html', 'about.html', 'assistant.html', 'search.html', funding.get('project_page')}
+    def page_reviewed(name):
+        base = visiting['reviewed'] if name in visiting_pages else cfg['reviewed']
+        return max(base, funding.get('reviewed', '')) if name in publication_pages else base
     visiting_pages = {VISITING_PAGE, 'index.html', 'proposals.html', 'team.html',
                       'about.html', 'assistant.html', 'search.html',
                       *[m['profile'] for m in visiting['members']]}
@@ -358,6 +396,7 @@ def main():
         visiting_page(docs, cfg, visiting, lang)
         cost_sections(docs, cfg, lang)
         homepage(docs, cfg, visiting, lang, pub_id)
+        publication_funding(docs, cfg, lang, pub_id)
         update_about(docs, cfg, visiting, lang)
         conference_sections(docs, conference, lang)
         bundle = refresh_derived(docs, cfg, visiting, conference, lang, pub_id)
@@ -387,7 +426,7 @@ def main():
                 css = s.new_tag('link', rel='stylesheet', href=pre + 'assets/academic-updates.css', attrs={'data-academic-updates': 'true'})
                 s.head.append(css)
             if dom(s) != all_originals[lang].get(name):
-                reviewed = visiting['reviewed'] if name in visiting_pages else cfg['reviewed']
+                reviewed = page_reviewed(name)
                 update_metadata(s, name, lang, reviewed)
                 (folder / name).write_text(dom(s))
                 changed.append((folder / name).relative_to(SITE).as_posix())
@@ -410,7 +449,7 @@ def main():
         if row.loc and text(row.loc).removeprefix(BASE) in changed:
             if row.lastmod:
                 name = text(row.loc).rsplit('/', 1)[-1]
-                row.lastmod.string = visiting['reviewed'] if name in visiting_pages else cfg['reviewed']
+                row.lastmod.string = page_reviewed(name)
     existing_urls = {text(n) for n in sitemap.find_all('loc')}
     for lang in ('en', 'tr', 'de'):
         url = BASE + ('' if lang == 'en' else lang + '/') + conference['page']

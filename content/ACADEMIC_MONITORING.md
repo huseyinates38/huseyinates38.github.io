@@ -65,6 +65,15 @@ this record or resetting the selected bibliography to the historical 23 entries.
 Keep the original article titles in all languages. Include new years in filters,
 and synchronize count labels, BibTeX, RIS, JSON exports and assistant facts.
 
+29 November 2026: the publisher-deposited Crossref record identifies Kırşehir
+Ahi Evran University and BAP award EGT.A3.25.001 as the funding source of this
+article. The record matches ORCID 0000-0003-0031-8994 and PII S0360131526002459.
+The issue date remains March 2027; there is still no separate online-publication
+date. The `publication.funding` registry links the existing completed project
+`project-vr-circulatory-system.html` to the article. Display this as reported
+funding, not a new award or new evidence of project outcomes. The funding review
+date is independent of the unchanged COST and 2221 review dates.
+
 ### COST
 
 https://www.cost.eu/actions/CA25177/ — ENDUeAI, European Network for Developing

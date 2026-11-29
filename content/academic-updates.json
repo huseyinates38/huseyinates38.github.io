@@ -19,6 +19,43 @@
       "en": "A multischool cluster-randomized study comparing three instructional arrangements for immersive and desktop science learning, with conceptual understanding and delayed transfer as outcomes.",
       "tr": "Sürükleyici ve masaüstü fen öğrenmesinde üç öğretim düzenlemesini karşılaştıran; kavramsal anlama ve gecikmeli transferi inceleyen, birden fazla okulda yürütülmüş küme randomize çalışma.",
       "de": "Eine schulübergreifende cluster-randomisierte Studie zu drei Unterrichtsarrangements für immersives und desktopbasiertes naturwissenschaftliches Lernen mit konzeptuellem Verständnis und verzögertem Transfer als Ergebnissen."
+    },
+    "funding": {
+      "funder": "Kırşehir Ahi Evran University",
+      "award": "EGT.A3.25.001",
+      "project_page": "project-vr-circulatory-system.html",
+      "source_url": "https://api.crossref.org/works/10.1016/j.compedu.2026.105805",
+      "reviewed": "2026-11-29",
+      "source_basis": "Publisher-deposited Crossref funding metadata, reviewed 29 November 2026; this links the article to an existing completed BAP project, not a new grant or a claim that all reported study outcomes correspond to the project.",
+      "reviewed_date": {
+        "en": "29 November 2026",
+        "tr": "29 Kasım 2026",
+        "de": "29. November 2026"
+      },
+      "note": {
+        "en": "Funding reported by the publisher in Crossref: Kırşehir Ahi Evran University BAP EGT.A3.25.001.",
+        "tr": "Yayınevinin Crossref kaydında bildirdiği destek: Kırşehir Ahi Evran Üniversitesi BAP EGT.A3.25.001.",
+        "de": "Vom Verlag bei Crossref gemeldete Förderung: Kırşehir Ahi Evran Universität, BAP EGT.A3.25.001."
+      },
+      "project_link": {
+        "en": "Related completed project",
+        "tr": "İlgili tamamlanmış proje",
+        "de": "Zugehöriges abgeschlossenes Projekt"
+      },
+      "project_heading": {
+        "en": "Related journal publication",
+        "tr": "İlgili dergi makalesi",
+        "de": "Zugehörige Zeitschriftenpublikation"
+      },
+      "source_label": {
+        "en": "Publisher-deposited Crossref metadata",
+        "tr": "Yayınevinin Crossref metadata kaydı",
+        "de": "Vom Verlag hinterlegte Crossref-Metadaten"
+      },
+      "cv_note": {
+        "en": "Funding (Crossref): BAP EGT.A3.25.001.",
+        "tr": "Destek (Crossref): BAP EGT.A3.25.001."
+      }
     }
   },
   "cost": {
@@ -80,7 +117,7 @@
       "publication_description": "24 selected peer-reviewed publications by Hüseyin Ateş, with DOI links and citation exports.",
       "publication_count": "24 selected publications",
       "cv_description": "A public academic CV covering research, publications, academic service and separately identified research proposals.",
-      "cv_updated": "CV updated in both languages: 27 November 2026"
+      "cv_updated": "CV updated in both languages: 29 November 2026"
     },
     "tr": {
       "date": "25 Kasım 2026",
@@ -102,7 +139,7 @@
       "publication_description": "Hüseyin Ateş'in DOI bağlantıları ve kaynakça dosyalarıyla sunulan seçilmiş 24 hakemli yayını.",
       "publication_count": "24 seçilmiş yayın",
       "cv_description": "Araştırmaları, yayınları, akademik görevleri ve ayrı olarak belirtilen araştırma başvurularını içeren akademik öz geçmiş.",
-      "cv_updated": "Her iki dilde öz geçmiş güncellemesi: 27 Kasım 2026"
+      "cv_updated": "Her iki dilde öz geçmiş güncellemesi: 29 Kasım 2026"
     },
     "de": {
       "date": "25. November 2026",
@@ -124,7 +161,7 @@
       "publication_description": "24 ausgewählte begutachtete Publikationen von Hüseyin Ateş mit DOI-Links und Literaturdateien.",
       "publication_count": "24 ausgewählte Publikationen",
       "cv_description": "Ein öffentlicher akademischer Lebenslauf mit Forschung, Publikationen, akademischem Engagement und gesondert aufgeführten Forschungsvorhaben.",
-      "cv_updated": "Lebensläufe in beiden Sprachen aktualisiert: 27. November 2026"
+      "cv_updated": "Lebensläufe in beiden Sprachen aktualisiert: 29. November 2026"
     }
   }
 }
