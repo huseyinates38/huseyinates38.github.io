@@ -90,6 +90,24 @@ def apply(docs, lang):
     study.dt.string = labels['study']
     stage = yesim.select_one('[data-project-record="stage"]')
     if stage: stage.dt.string = labels['stage']
+    # The earlier concise profile removed the visible lead but retained old
+    # social/search metadata. Synchronize it without adding redundant prose.
+    desc = {
+        'en': 'Independent researcher · TÜBİTAK 3501 proposal team',
+        'tr': 'Bağımsız araştırmacı · TÜBİTAK 3501 başvuru ekibi',
+        'de': 'Unabhängige Forscherin · TÜBİTAK-3501-Antragsteam'
+    }[lang]
+    for meta in yesim.select('meta[name="description"],meta[property="og:description"],meta[name="twitter:description"]'):
+        meta['content'] = desc
+    for tag in yesim.select('script[type="application/ld+json"]'):
+        data = json.loads(tag.string or '{}')
+        def clean_metadata(value):
+            if isinstance(value, dict): return {k: clean_metadata(v) for k,v in value.items()}
+            if isinstance(value, list): return [clean_metadata(v) for v in value]
+            if isinstance(value, str) and RETIRED_TEXT.search(value): return desc
+            return value
+        tag.string = encode(clean_metadata(data))
+
 
     proposals = docs['proposals.html']
     for card in list(proposals.select('.pipeline-card')):
