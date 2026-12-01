@@ -86,6 +86,10 @@ function create(data,corpus){
    return result(`${r.title}. ${r.summary}\n\n${r.stage}.`,refs);
   }
   if(/lebenslauf|\bcv\b|werdegang/.test(q))return result('Auf der Seite „Über mich und Lebenslauf“ finden Sie den akademischen Werdegang sowie Lebensläufe auf Englisch und Türkisch. Deren Inhaltsdaten sind getrennt vom Aktualisierungsdatum der Seite angegeben.',[ref('Über mich und Lebenslauf','about.html')]);
+  if(data.career_ssci && /\bssci\b/.test(q) && /wie viele|anzahl|insgesamt|zahl|gesamt/.test(q) && !/\bq[1-4]\b|\b20\d{2}\b|ausgewahlt/.test(q) && !key){
+   const total=data.career_ssci.count, selected=data.publications.filter(x=>x.journal_metrics?.index==='SSCI').length;
+   return result(`Veröffentlichte SSCI-Artikel insgesamt: ${total} (Angabe des Websiteinhabers). Die ausgewählte Liste enthält ${selected} SSCI-Artikel.`,[ref('Publikationskennzahlen','publications.html#career-ssci-total')]);
+  }
   if(/publikat|veroffentlich|artikel|papers/.test(q)){
    let pubs=data.publications;const year=q.match(/\b20\d{2}\b/);if(year)pubs=pubs.filter(x=>x.year.includes(year[0]));
    const quartile=q.match(/\bq[1-4]\b/),index=q.match(/\b(?:ssci|scie|esci|ahci)\b/);

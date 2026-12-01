@@ -34,7 +34,7 @@ FUNDING = CFG['publication']['funding']
 import sys
 sys.path.insert(0, str(ROOT / 'scripts'))
 from public_retirements import REVIEWED as RETIREMENT_REVIEWED, REMOVED, RETIRED_TEXT, date_label
-from publication_metrics import RECORDS as JOURNAL_METRICS, get_record, annotation, LABELS as METRIC_LABELS
+from publication_metrics import RECORDS as JOURNAL_METRICS, get_record, annotation, LABELS as METRIC_LABELS, CAREER_SSCI, CAREER_LABELS
 CV_REVIEWED = max(VISITING['reviewed'], FUNDING['reviewed'], RETIREMENT_REVIEWED)
 CV_DATE = {lang: date_label(CV_REVIEWED, lang) for lang in ('en', 'tr', 'de')}
 LANGS = ('en', 'tr', 'de')
@@ -151,6 +151,11 @@ def static_checks(report):
         assert text(pubs.select_one('#publication-metrics .journal-metrics-source')) == METRIC_LABELS[lang]['source']
         assert len(pubs.select('.publication[data-quartile="Q1"]')) == 22
         assert len(pubs.select('.publication[data-quartile="Q4"]')) == 2
+        assert CAREER_SSCI['count'] == 24
+        assert text(pubs.select_one('#career-ssci-total')) == CAREER_LABELS[lang]['total'] + ': 24'
+        assert text(docs['index.html'].select_one('#career-ssci-stat strong')) == '24'
+        assert CAREER_LABELS[lang]['home'] in text(docs['index.html'].select_one('#career-ssci-stat'))
+        assert text(docs['about.html'].select_one('#career-ssci-about')) == CAREER_LABELS[lang]['total'] + ': 24'
         assert len(pubs.select('.publication[data-index="SSCI"]')) == 23
         assert len(pubs.select('.publication[data-index="SCIE"]')) == 1
         for article in pubs.select('.publication'):
@@ -264,6 +269,7 @@ def static_checks(report):
         assert [g['code'] for g in facts['projects']['endueai']['groups']] == ['WG1', 'WG6']
         assert facts['projects']['cost']['url'] == 'proposal-sciepi-feedback.html'
         assert facts['projects']['endueai']['url'] == 'research-network.html#cost-endueai'
+        assert facts['career_ssci'] == CAREER_SSCI
         assert len(facts['publications']) == 24
         assert sum(p['journal_metrics']['quartile']=='Q1' for p in facts['publications']) == 22
         assert sum(p['journal_metrics']['quartile']=='Q4' for p in facts['publications']) == 2
@@ -326,6 +332,7 @@ def download_checks(expected_dois, report):
         assert len(pages) == 4 and all(date in p for p in pages), (lang, 'CV pages/date')
         all_text = '\n'.join(pages)
         assert FUNDING['award'] in pages[1]
+        assert CAREER_LABELS[lang]['total'] + ': 24' in ' '.join(pages[0].split())
         for doi in (DOI,'10.1186/s41239-026-00614-9','10.1007/s10639-024-12970-y','10.30191/ETS.202401_27(1).RP05'):
             row = get_record(doi)
             assert all(x in pages[1] for x in (row['index'],row['impact_factor'],row['quartile']))
@@ -360,6 +367,10 @@ def download_checks(expected_dois, report):
             assert modified is not None and modified.text.startswith(CV_REVIEWED)
         report['cv_pages'][lang] = 4
     report['publication_exports'] = 24
+
+
+for _lang, _query in {'en':'How many SSCI articles in total?', 'tr':'Toplam kaç SSCI makaleniz var?', 'de':'Wie viele SSCI-Artikel insgesamt?'}.items():
+    QUESTIONS[_lang]['career_ssci'] = _query
 
 
 def engine_checks(inputs, report):
@@ -414,6 +425,8 @@ process.stdout.write(JSON.stringify(output));
             if general_stage and general_stage != visit['stage']:
                 assert general_stage not in answer['text'], (lang, answer_key, 'unrelated general status')
             assert_current_2221(answer['text'], (lang, answer_key))
+        assert '24' in answers['career_ssci']['text'] and '23' in answers['career_ssci']['text']
+        assert answers['career_ssci']['sources'][0]['url'] == 'publications.html#career-ssci-total'
         report['engine_answers'] += len(answers)
 
 

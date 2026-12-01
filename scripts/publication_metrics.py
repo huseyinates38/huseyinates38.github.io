@@ -9,6 +9,12 @@ ROOT = Path(__file__).resolve().parents[1]
 CONFIG = json.loads((ROOT / 'content/publication-metrics.json').read_text(encoding='utf-8'))
 REVIEWED = CONFIG['recorded_on']
 RECORDS = CONFIG['records']
+CAREER_SSCI = CONFIG['career_ssci']
+CAREER_LABELS = {
+    'en': {'home': 'SSCI articles (total)', 'total': 'Total published SSCI articles', 'selected': 'Selected list'},
+    'tr': {'home': 'SSCI makale (toplam)', 'total': 'Yayımlanmış toplam SSCI makale sayısı', 'selected': 'Seçilmiş yayınlar'},
+    'de': {'home': 'SSCI-Artikel (gesamt)', 'total': 'Veröffentlichte SSCI-Artikel insgesamt', 'selected': 'Ausgewählte Publikationen'}
+}
 LABELS = {
     'en': {'heading': 'Journal metrics for selected publications', 'if': 'Impact Factor',
            'all_q': 'All quartiles', 'q': 'Filter by journal quartile',
@@ -103,15 +109,42 @@ def apply(docs, lang):
     quartiles = Counter(r['quartile'] for r in by_id.values())
     indexes = Counter(r['index'] for r in by_id.values())
     line = page.new_tag('p', attrs={'class':'journal-metrics-totals'})
-    line.string = ' · '.join(f'{n} {k}' for k,n in sorted(quartiles.items())) + '  |  ' + ' · '.join(f'{n} {k}' for k,n in sorted(indexes.items()))
+    career = page.new_tag('p', id='career-ssci-total', attrs={'class':'journal-metrics-totals', 'data-count':str(CAREER_SSCI['count'])})
+    career.string = CAREER_LABELS[lang]['total'] + ': ' + str(CAREER_SSCI['count'])
+    panel.append(career)
+    line.string = CAREER_LABELS[lang]['selected'] + ': ' + str(len(seen)) + ' · ' + ' · '.join(f'{n} {k}' for k,n in sorted(quartiles.items())) + '  |  ' + ' · '.join(f'{n} {k}' for k,n in sorted(indexes.items()))
     panel.append(line)
     note = page.new_tag('p', attrs={'class':'journal-metrics-source'})
     note.string = labels['source']; panel.append(note)
     toolbar.insert_before(panel)
+    # The first homepage statistic previously represented the selected catalogue.
+    # Use the owner-confirmed career SSCI count, with a scope-specific label.
+    home = docs['index.html']
+    stat = home.select_one('.showcase-stat')
+    if not stat or not stat.strong:
+        raise ValueError('Missing homepage publication statistic')
+    stat['id'] = 'career-ssci-stat'
+    stat.strong.string = str(CAREER_SSCI['count'])
+    label = stat.select('span')[-1]
+    label.string = CAREER_LABELS[lang]['home']
+    # Add one compact, clearly scoped value in the existing academic profile.
+    about = docs['about.html']
+    lead = about.select_one('.pagehero .lead') or about.main.select_one('p')
+    if not lead: raise ValueError('Missing academic profile lead')
+    info = about.new_tag('p', id='career-ssci-about', attrs={'class':'journal-metrics-totals'})
+    info.string = CAREER_LABELS[lang]['total'] + ': ' + str(CAREER_SSCI['count'])
+    lead.insert_after(info)
     return by_id
 
 def annotate_cv(pages, lang):
     # Keep the existing concise CV selection. Do not expand it to a 24-paper CV.
+    # Keep the overall metric separate from the short bibliography in the CV.
+    heading = 'Research profile' if lang == 'en' else 'Araştırma profili'
+    for i,(kind,value) in enumerate(pages[0]):
+        if kind == 'h' and value == heading:
+            k, paragraph = pages[0][i+1]
+            pages[0][i+1] = (k, paragraph + ' ' + CAREER_LABELS[lang]['total'] + ': ' + str(CAREER_SSCI['count']) + '.')
+            break
     found = 0
     for page in pages:
         for index, (kind, value) in enumerate(page):

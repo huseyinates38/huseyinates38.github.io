@@ -19,7 +19,7 @@ from add_1002_team import normalized, encoded, dom
 from build_german import knowledge
 from academic_update_exports import update_downloads
 from public_retirements import apply as apply_retirements, REMOVED, AFFECTED, REVIEWED as RETIREMENT_REVIEWED
-from publication_metrics import apply as apply_metrics, record_for_article, annotation, REVIEWED as METRICS_REVIEWED
+from publication_metrics import apply as apply_metrics, record_for_article, annotation, REVIEWED as METRICS_REVIEWED, CAREER_SSCI, CAREER_LABELS
 
 ROOT = Path(__file__).resolve().parents[1]
 SITE = ROOT / '_site'
@@ -336,12 +336,14 @@ def refresh_derived(docs, cfg, visiting, conference, lang, pub_id):
     if funding:
         paper = next(p for p in facts['publications'] if p['url'] == 'publications.html#' + pub_id)
         paper['funding'] = {k: funding[k] for k in ('funder', 'award', 'source_url', 'reviewed', 'project_page')}
+    facts['career_ssci'] = CAREER_SSCI
     assistant.select_one('#assistant-facts').string = encoded(facts)
     kb = knowledge(docs)
     kb['language'] = lang
     kb['basis'] = {'en': 'Reviewed public website records.', 'tr': 'Gözden geçirilmiş açık site kayıtları.', 'de': 'Geprüfte öffentliche Website-Einträge.'}[lang]
     # Rebuild narratives as well as structured facts; stale proposal text is removed.
-    structured = []
+    structured = [{'title': CAREER_LABELS[lang]['total'], 'url': 'publications.html#career-ssci-total',
+                   'text': CAREER_LABELS[lang]['total'] + ': ' + str(CAREER_SSCI['count']) + ' · ' + CAREER_SSCI['recorded_on']}]
     for p in facts['people'].values():
         structured.append({'title': p['name'], 'url': p['url'], 'text': encoded({k: val for k, val in p.items() if k not in ('name', 'url')})})
     for p in facts['projects'].values():
@@ -397,7 +399,7 @@ def main():
     def page_reviewed(name):
         base = visiting['reviewed'] if name in visiting_pages else cfg['reviewed']
         if name in publication_pages: base = max(base, funding.get('reviewed', ''))
-        if name in ('publications.html', 'assistant.html', 'search.html', 'about.html'): base = max(base, METRICS_REVIEWED)
+        if name in ('index.html', 'publications.html', 'assistant.html', 'search.html', 'about.html'): base = max(base, METRICS_REVIEWED, CAREER_SSCI['recorded_on'])
         return max(base, RETIREMENT_REVIEWED) if name in AFFECTED else base
     visiting_pages = {VISITING_PAGE, 'index.html', 'proposals.html', 'team.html',
                       'about.html', 'assistant.html', 'search.html',
@@ -457,7 +459,7 @@ def main():
     if service.is_dir(): (service / 'knowledge.json').write_text(encoded(context))
     for name in ('deployment.json', 'quality-report.json'):
         path = SITE / name; value = json.loads(path.read_text()); value.pop('files', None)
-        value.update(academic_update_date=release_reviewed, selected_publications=count,
+        value.update(academic_update_date=release_reviewed, selected_publications=count, total_published_ssci=CAREER_SSCI['count'],
                      visiting_2221_applications=len(visiting['members']), assistant_context_revision=context['revision'],
                      accepted_biltek_2027=True)
         if 'people_profiles' in value: value['people_profiles'] = sum(n.startswith('person-') for n in all_docs['en'])

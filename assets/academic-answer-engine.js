@@ -133,6 +133,10 @@ function create(data,corpus){
   }
   if(/ozgecmis|\bcv\b|biograph/.test(n))return result(p('The About & CV page provides Hüseyin Ateş’s academic background and downloadable CV editions in Turkish and English. Their content dates are shown separately from the page-update date.',
    'Hakkımda ve Özgeçmiş sayfasında Hüseyin Ateş’in akademik geçmişi ile Türkçe ve İngilizce özgeçmiş dosyaları bulunuyor. Özgeçmişin içerik tarihi, sayfanın güncelleme tarihinden ayrı gösteriliyor.'),[source(p('About & CV','Hakkımda ve Özgeçmiş'),'about.html')]);
+  if(data.career_ssci && /\bssci\b/.test(n) && /kac|sayisi|toplam|how many|number|count|total/.test(n) && !/\bq[1-4]\b|\b20\d{2}\b|secilmis|selected/.test(n) && !explicitProject){
+   const total=data.career_ssci.count, selected=data.publications.filter(x=>x.journal_metrics?.index==='SSCI').length;
+   return result(p(`Total published SSCI articles: ${total} (owner-supplied count). The selected catalogue contains ${selected} SSCI articles.`, `Yayımlanmış toplam SSCI makale sayısı: ${total}. Bu sayı site sahibi tarafından bildirildi. Seçilmiş yayın listesinde ${selected} SSCI makale bulunuyor.`),[source(p('Publication statistics','Yayın göstergeleri'),'publications.html#career-ssci-total')]);
+  }
   if(/yayin|makale|publication|paper/.test(n)&&!explicitProject){
    let pubs=data.publications;
    const year=n.match(/\b20\d{2}\b/);if(year)pubs=pubs.filter(x=>x.year.includes(year[0]));

@@ -151,5 +151,12 @@
       "impact_factor": "9.2",
       "quartile": "Q1"
     }
+  },
+  "career_ssci": {
+    "count": 24,
+    "recorded_on": "2026-12-01",
+    "scope": "All published SSCI journal articles, not just the selected website catalogue",
+    "source": "Website owner’s correction on 1 December 2026",
+    "independently_verified": false
   }
 }
