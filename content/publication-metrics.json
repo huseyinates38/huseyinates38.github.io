@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
   "recorded_on": "2026-12-01",
-  "source": "Owner-supplied selected-publication list, 1 December 2026",
+  "source": "Owner-supplied selected-publication list and subsequent index-classification correction, 1 December 2026",
   "jcr_year": null,
   "jcr_category": null,
   "independently_verified": false,
-  "notes": "Values and index labels are transcribed exactly from the supplied list. They describe journals, not article-level impact. No common JCR reference year/category or historical publication-year quartile is inferred.",
+  "notes": "Values and index labels follow the owner-supplied list as corrected by the owner on 1 December 2026. The Ecology of Food and Nutrition entry was originally supplied as SCIE; the owner explicitly corrected the selected catalogue to 24 SSCI articles and requested removal of SCIE. This classification has not been independently verified against Web of Science. Impact-factor values and quartiles are unchanged. They describe journals, not article-level impact. No common JCR reference year/category or historical publication-year quartile is inferred.",
   "records": {
     "10.1016/j.compedu.2026.105805": {
       "journal": "Computers & Education",
@@ -129,9 +129,10 @@
     },
     "10.1080/03670244.2020.1865339": {
       "journal": "Ecology of Food and Nutrition",
-      "index": "SCIE",
+      "index": "SSCI",
       "impact_factor": "1.763",
-      "quartile": "Q4"
+      "quartile": "Q4",
+      "index_source": "Owner's subsequent correction, 1 December 2026; supersedes original supplied SCIE label; not independently verified."
     },
     "10.33225/jbse/21.20.573": {
       "journal": "Journal of Baltic Science Education",

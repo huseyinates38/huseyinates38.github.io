@@ -156,8 +156,11 @@ def static_checks(report):
         assert text(docs['index.html'].select_one('#career-ssci-stat strong')) == '24'
         assert CAREER_LABELS[lang]['home'] in text(docs['index.html'].select_one('#career-ssci-stat'))
         assert text(docs['about.html'].select_one('#career-ssci-about')) == CAREER_LABELS[lang]['total'] + ': 24'
-        assert len(pubs.select('.publication[data-index="SSCI"]')) == 23
-        assert len(pubs.select('.publication[data-index="SCIE"]')) == 1
+        assert len(pubs.select('.publication[data-index="SSCI"]')) == 24
+        assert not pubs.select('.publication[data-index="SCIE"]')
+        assert not pubs.select('#pub-index option[value="SCIE"]')
+        summary = text(pubs.select_one('#publication-metrics .journal-metrics-totals:not(#career-ssci-total)'))
+        assert '24 SSCI' in summary and '22 Q1' in summary and '2 Q4' in summary and 'SCIE' not in summary
         for article in pubs.select('.publication'):
             doi = article.select_one('a[href*="doi.org/"]')['href'].split('doi.org/',1)[1].casefold()
             row = JOURNAL_METRICS[doi]
@@ -425,7 +428,8 @@ process.stdout.write(JSON.stringify(output));
             if general_stage and general_stage != visit['stage']:
                 assert general_stage not in answer['text'], (lang, answer_key, 'unrelated general status')
             assert_current_2221(answer['text'], (lang, answer_key))
-        assert '24' in answers['career_ssci']['text'] and '23' in answers['career_ssci']['text']
+        assert answers['career_ssci']['text'].count('24') >= 2
+        assert '23' not in answers['career_ssci']['text']
         assert answers['career_ssci']['sources'][0]['url'] == 'publications.html#career-ssci-total'
         report['engine_answers'] += len(answers)
 
@@ -466,9 +470,10 @@ def browser_checks(report):
                             expect(page.locator('.publication:visible')).to_have_count(24)
                             page.locator('#pub-quartile').select_option('Q4')
                             expect(page.locator('.publication:visible')).to_have_count(2)
-                            page.locator('#pub-index').select_option('SCIE')
-                            expect(page.locator('.publication:visible')).to_have_count(1)
-                            assert '10.1080/03670244.2020.1865339' in page.locator('.publication:visible').inner_text()
+                            page.locator('#pub-index').select_option('SSCI')
+                            expect(page.locator('.publication:visible')).to_have_count(2)
+                            assert page.locator('#pub-index option[value="SCIE"]').count() == 0
+                            assert '10.1080/03670244.2020.1865339' in ' '.join(page.locator('.publication:visible').all_inner_texts())
                             page.locator('#pub-reset').click()
                             expect(page.locator('.publication:visible')).to_have_count(24)
                             report['browser_interactions'] += 5
