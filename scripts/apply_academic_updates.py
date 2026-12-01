@@ -18,6 +18,7 @@ from bs4 import BeautifulSoup as Soup
 from add_1002_team import normalized, encoded, dom
 from build_german import knowledge
 from academic_update_exports import update_downloads
+from public_retirements import apply as apply_retirements, REMOVED, AFFECTED, REVIEWED as RETIREMENT_REVIEWED
 
 ROOT = Path(__file__).resolve().parents[1]
 SITE = ROOT / '_site'
@@ -378,11 +379,12 @@ def main():
     visiting = json.loads((ROOT / 'content/visiting-2221.json').read_text())
     conference = json.loads((ROOT / 'content/conference-biltek-2027.json').read_text())
     funding = cfg['publication'].get('funding', {})
-    release_reviewed = max(cfg['reviewed'], visiting['reviewed'], conference['reviewed'], funding.get('reviewed', ''))
+    release_reviewed = max(cfg['reviewed'], visiting['reviewed'], conference['reviewed'], funding.get('reviewed', ''), RETIREMENT_REVIEWED)
     publication_pages = {'publications.html', 'index.html', 'about.html', 'assistant.html', 'search.html', funding.get('project_page')}
     def page_reviewed(name):
         base = visiting['reviewed'] if name in visiting_pages else cfg['reviewed']
-        return max(base, funding.get('reviewed', '')) if name in publication_pages else base
+        if name in publication_pages: base = max(base, funding.get('reviewed', ''))
+        return max(base, RETIREMENT_REVIEWED) if name in AFFECTED else base
     visiting_pages = {VISITING_PAGE, 'index.html', 'proposals.html', 'team.html',
                       'about.html', 'assistant.html', 'search.html',
                       *[m['profile'] for m in visiting['members']]}
@@ -399,6 +401,9 @@ def main():
         publication_funding(docs, cfg, lang, pub_id)
         update_about(docs, cfg, visiting, lang)
         conference_sections(docs, conference, lang)
+        apply_retirements(docs, lang)
+        for name in REMOVED:
+            (folder / name).unlink(missing_ok=True)
         bundle = refresh_derived(docs, cfg, visiting, conference, lang, pub_id)
         if lang in context: context[lang] = bundle
         all_docs[lang] = docs; all_originals[lang] = originals
@@ -440,12 +445,16 @@ def main():
         value.update(academic_update_date=release_reviewed, selected_publications=count,
                      visiting_2221_applications=len(visiting['members']), assistant_context_revision=context['revision'],
                      accepted_biltek_2027=True)
+        if 'people_profiles' in value: value['people_profiles'] = sum(n.startswith('person-') for n in all_docs['en'])
+        if 'language_pairs' in value: value['language_pairs'] = len(all_docs['en'])
         if name == 'deployment.json':
             value['pages'] = sorted(p.relative_to(SITE).as_posix() for p in SITE.rglob('*.html'))
             value['page_count'] = len(value['pages'])
         path.write_text(json.dumps(value, ensure_ascii=False, indent=2))
     sitemap = Soup((SITE / 'sitemap.xml').read_text(), 'xml')
-    for row in sitemap.find_all('url'):
+    for row in list(sitemap.find_all('url')):
+        if row.loc and text(row.loc).rsplit('/', 1)[-1] in REMOVED:
+            row.decompose(); continue
         if row.loc and text(row.loc).removeprefix(BASE) in changed:
             if row.lastmod:
                 name = text(row.loc).rsplit('/', 1)[-1]

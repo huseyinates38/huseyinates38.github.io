@@ -23,6 +23,7 @@ from docx.shared import Pt
 from pypdf import PdfReader
 
 import build_professional_docs as documents
+from public_retirements import REVIEWED as RETIREMENT_REVIEWED, RETIRED_TEXT
 
 ROOT = Path(__file__).resolve().parents[1]
 SITE = ROOT / '_site'
@@ -189,7 +190,7 @@ def _cv_pages(publication, visiting, cost, reviewed, lang, baseline, conference)
     for index, page in enumerate(pages):
         clean = []
         for kind, value in page:
-            if index == 2 and 'TÜBİTAK 2221' in value:
+            if RETIRED_TEXT.search(value) or (index == 2 and 'TÜBİTAK 2221' in value):
                 continue
             value = value.replace('13 November 2026', current_date).replace('13 Kasım 2026', current_date)
             if value.startswith(('This public selection excludes manuscripts', 'This public selection omits unpublished',
@@ -350,7 +351,7 @@ def update_downloads(publication, visiting, cost, reviewed='2026-11-25'):
     pages = {}
     documents.fonts()
     baseline = _baseline_cv_pages()
-    cv_reviewed = max(visiting.get('reviewed', reviewed), publication.get('funding', {}).get('reviewed', ''))
+    cv_reviewed = max(visiting.get('reviewed', reviewed), publication.get('funding', {}).get('reviewed', ''), RETIREMENT_REVIEWED)
     date.fromisoformat(cv_reviewed)
     with _dated_export(cv_reviewed):
         for lang, stem in stems.items():

@@ -41,6 +41,7 @@ function create(data,corpus){
  }
  function answer(question){
   const q=clean(question),found=matches(q),key=project(q);
+  if(key==='aub'&&!data.projects.aub){lastPerson=null;lastProject=null;return result('Dieser Antrag ist nicht Teil der aktuellen öffentlichen Forschungseinträge.',[ref('Forschungsvorhaben','proposals.html')]);}
   const follow=/^(und|was ist mit|wie sieht|seine|ihre|dessen|deren|dazu|dabei|es|sie|er)\b|status|institution|universitat|beitrag|aufgabe|forderung/.test(q);
   const task=/beitrag|aufgabe|verantwort|tatigkeit|technisch|software|analyse|entwickelt/.test(q);
   const affiliation=/institution|universitat|hochschule|schule|arbeitet|beschaftigt|zugehorig/.test(q);

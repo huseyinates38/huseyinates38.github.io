@@ -52,6 +52,7 @@ function create(data,corpus){
  }
  function answer(question){
   const n=clean(question),explicitProject=projectKey(n),matches=personMatches(n);
+  if(explicitProject==='aub'&&!data.projects.aub){lastPerson=null;lastProject=null;return result(p('This application is not part of the current public research records.','Bu başvuru güncel açık araştırma kayıtlarında yer almıyor.'),[source(p('Research proposals','Araştırma başvuruları'),'proposals.html')]);}
   const follow=/^(peki|ya |and |what about|how about|onun|bu |bunun|o |onlar)|katki|gorevi|kurumu|hangi kurum|ne is|hangi proje|durumu|destek|sonuc|ekibi|funded|contribut|affiliat|status/.test(n);
   const contribution=/katki|sorumluluk|ne yap|gorev|teknik|yazilim|gelistir|analiz|olcme|contribut|responsib|technical|software/.test(n);
   const institution=/kurum|universite|nerede|nerde|hangi okul|where.*work|institution|affiliat|university/.test(n);

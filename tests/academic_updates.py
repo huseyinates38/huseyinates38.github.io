@@ -31,8 +31,11 @@ CFG = json.loads((ROOT / 'content/academic-updates.json').read_text())
 VISITING = json.loads((ROOT / 'content/visiting-2221.json').read_text())
 CONFERENCE = json.loads((ROOT / 'content/conference-biltek-2027.json').read_text())
 FUNDING = CFG['publication']['funding']
-CV_REVIEWED = max(VISITING['reviewed'], FUNDING['reviewed'])
-CV_DATE = FUNDING['reviewed_date'] if CV_REVIEWED == FUNDING['reviewed'] else {lang: VISITING['locales'][lang]['reviewed_date'] for lang in ('en', 'tr', 'de')}
+import sys
+sys.path.insert(0, str(ROOT / 'scripts'))
+from public_retirements import REVIEWED as RETIREMENT_REVIEWED, REMOVED, RETIRED_TEXT, date_label
+CV_REVIEWED = max(VISITING['reviewed'], FUNDING['reviewed'], RETIREMENT_REVIEWED)
+CV_DATE = {lang: date_label(CV_REVIEWED, lang) for lang in ('en', 'tr', 'de')}
 LANGS = ('en', 'tr', 'de')
 DOI = '10.1016/j.compedu.2026.105805'
 VISITING_PAGE = 'proposal-visiting-researchers-2221.html'
@@ -458,6 +461,39 @@ def browser_checks(report):
     assert not report['errors'], report['errors']
 
 
+def retirement_checks(report):
+    for lang in LANGS:
+        base = folder(lang)
+        assert all(not (base / n).exists() for n in REMOVED), lang
+        for path in base.glob('*.html'):
+            assert not RETIRED_TEXT.search(path.read_text()), (lang, path.name)
+        team = read(base / 'team.html')
+        assert team.select_one('#project-team-aub-stem') is None
+        assert len(team.select('#project-team-3501 .person-card')) == 7
+        assert team.select_one('#project-team-3501 [data-person="yesim-taktat-ates"]')
+        assert len(team.select('#project-team-1002 .person-card')) == 4
+        konca = read(base / 'person-ahmet-sami-konca.html')
+        assert konca.select_one('a[href*="10.3389/fpsyg.2026.1868005"]')
+        yesim = read(base / 'person-yesim-taktat-ates.html')
+        assert [a['href'] for a in yesim.select('[data-project-record="study"] a')] == ['project-robot-virtual-agent.html']
+        facts = embedded(read(base / 'assistant.html'), 'assistant-facts')
+        assert 'aub' not in facts['projects']
+        assert not {'kibar-gul','naciye-somuncu-demir'}.intersection(facts['people'])
+        assert len(facts['projects']['2221']['members']) == 4
+        assert 'ahmet-sami-konca' in facts['people']
+        assert not RETIRED_TEXT.search(json.dumps(facts, ensure_ascii=False))
+        rows = embedded(read(base / 'search.html'), 'site-search-data')
+        assert not any(r['url'].split('#')[0] in REMOVED for r in rows)
+        assert len(read(base / 'proposals.html').select('.pipeline-card')) == 6
+    for name in ('sitemap.xml','assets/assistant-context.json','deployment.json'):
+        assert not RETIRED_TEXT.search((SITE / name).read_text()), name
+    for stem in ('Huseyin_Ates_Public_Academic_CV','Huseyin_Ates_Akademik_Ozgecmis_TR'):
+        assert not RETIRED_TEXT.search('\n'.join(p.extract_text() for p in PdfReader(SITE/'downloads'/(stem+'.pdf')).pages))
+        with ZipFile(SITE/'downloads'/(stem+'.docx')) as doc:
+            assert not RETIRED_TEXT.search(doc.read('word/document.xml').decode())
+    report['retired_proposal_checks'] = 'passed'
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--browser', action='store_true', help='Run the bounded Chromium interaction/layout gate')
@@ -468,6 +504,7 @@ def main():
     dois, inputs = static_checks(report)
     download_checks(dois, report)
     engine_checks(inputs, report)
+    retirement_checks(report)
     if args.browser:
         browser_checks(report)
     report['result'] = 'passed'

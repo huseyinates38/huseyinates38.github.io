@@ -159,3 +159,7 @@ daily check ran.
 Public results should be concise and source-linked. Identify unresolved factual
 conflicts, access failures and failed publication checks without converting them
 into positive or negative academic outcomes.
+
+## Owner-confirmed removal — 1 December 2026
+
+The Türkiye–UAE AÜB STEM proposal will not proceed. Remove it from every public language edition, proposal list, team, profiles, CV, search, sitemap and assistant context. `scripts/public_retirements.py` is the authoritative final pass; historical input templates must not restore this record. Preserve Konca’s published coauthorship and Yeşim’s 3501 membership. Remove project-only profiles from the public directory; retain unrelated publications. Do not infer an official rejection or withdrawal letter. Do not reintroduce this project from older Drive documents or CVs without explicit new owner authorization.

@@ -1,3 +1,5 @@
+**1 December 2026 — owner-confirmed editorial override:** the Türkiye–UAE AÜB STEM proposal will not proceed and is excluded from the public release in every language. The final `scripts/public_retirements.py` pass removes obsolete project links, public project-only profiles, search/assistant entries and CV references. Historical descriptions below and in earlier input templates are not current status records. Konca’s published coauthorship and Yeşim’s 3501 membership remain intact.
+
 ## Current academic update — 27 November 2026
 
 The final multilingual pass adds the new *Computers & Education* article (2027,
