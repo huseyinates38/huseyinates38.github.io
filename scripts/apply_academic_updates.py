@@ -19,6 +19,7 @@ from add_1002_team import normalized, encoded, dom
 from build_german import knowledge
 from academic_update_exports import update_downloads
 from public_retirements import apply as apply_retirements, REMOVED, AFFECTED, REVIEWED as RETIREMENT_REVIEWED
+from publication_metrics import apply as apply_metrics, record_for_article, annotation, REVIEWED as METRICS_REVIEWED
 
 ROOT = Path(__file__).resolve().parents[1]
 SITE = ROOT / '_site'
@@ -328,6 +329,9 @@ def refresh_derived(docs, cfg, visiting, conference, lang, pub_id):
             p['studies'] = [x for x in p.get('studies', []) if x['url'].split('#')[0] != VISITING_PAGE]
     facts['publications'] = [{'title': text(a.h3), 'year': text(a.select_one('.year')), 'citation': text(a),
                               'url': 'publications.html#' + a['id']} for a in docs['publications.html'].select('.publication')]
+    for paper, article in zip(facts['publications'], docs['publications.html'].select('.publication')):
+        _, row = record_for_article(article)
+        if row: paper['journal_metrics'] = row
     funding = cfg['publication'].get('funding')
     if funding:
         paper = next(p for p in facts['publications'] if p['url'] == 'publications.html#' + pub_id)
@@ -370,6 +374,15 @@ def refresh_derived(docs, cfg, visiting, conference, lang, pub_id):
                    'category': 'publications', 'label': conference['locales'][lang]['accepted_heading'],
                    'summary': conference['summary'][lang],
                    'key': normalized(text(docs[conference['page']].main))})
+    for r in rows:
+        if r['url'].startswith('publications.html#'):
+            article = docs['publications.html'].find(id=r['url'].split('#',1)[1])
+            if article and 'publication' in article.get('class', []):
+                _, metrics = record_for_article(article)
+                if metrics:
+                    label = annotation(metrics, lang)
+                    r['summary'] += ' · ' + label
+                    r['key'] += ' ' + normalized(label)
     search.string = encoded(rows)
     return {'records': kb['records'], 'names': list(dict.fromkeys(p['name'] for p in facts['people'].values()))}
 
@@ -379,11 +392,12 @@ def main():
     visiting = json.loads((ROOT / 'content/visiting-2221.json').read_text())
     conference = json.loads((ROOT / 'content/conference-biltek-2027.json').read_text())
     funding = cfg['publication'].get('funding', {})
-    release_reviewed = max(cfg['reviewed'], visiting['reviewed'], conference['reviewed'], funding.get('reviewed', ''), RETIREMENT_REVIEWED)
+    release_reviewed = max(cfg['reviewed'], visiting['reviewed'], conference['reviewed'], funding.get('reviewed', ''), RETIREMENT_REVIEWED, METRICS_REVIEWED)
     publication_pages = {'publications.html', 'index.html', 'about.html', 'assistant.html', 'search.html', funding.get('project_page')}
     def page_reviewed(name):
         base = visiting['reviewed'] if name in visiting_pages else cfg['reviewed']
         if name in publication_pages: base = max(base, funding.get('reviewed', ''))
+        if name in ('publications.html', 'assistant.html', 'search.html', 'about.html'): base = max(base, METRICS_REVIEWED)
         return max(base, RETIREMENT_REVIEWED) if name in AFFECTED else base
     visiting_pages = {VISITING_PAGE, 'index.html', 'proposals.html', 'team.html',
                       'about.html', 'assistant.html', 'search.html',
@@ -402,6 +416,7 @@ def main():
         update_about(docs, cfg, visiting, lang)
         conference_sections(docs, conference, lang)
         apply_retirements(docs, lang)
+        apply_metrics(docs, lang)
         for name in REMOVED:
             (folder / name).unlink(missing_ok=True)
         bundle = refresh_derived(docs, cfg, visiting, conference, lang, pub_id)
@@ -423,10 +438,10 @@ def main():
                     a['title'] = label + ' (' + detail + ')'; a['aria-label'] = a['title']
             for js in s.select('script[src]'):
                 asset = urlsplit(js['src']).path.rsplit('/', 1)[-1]
-                if asset in ('academic-answer-engine.js', 'german-guide.js'):
+                if asset in ('academic-answer-engine.js', 'german-guide.js', 'bilingual.js', 'german-controls.js'):
                     digest = hashlib.sha256((SITE / 'assets' / asset).read_bytes()).hexdigest()[:12]
                     js['src'] = pre + 'assets/' + asset + '?v=' + digest
-            if s.select('#latest-academic-updates,#visiting-researcher-plans,#cost-endueai,#cost-membership,#visiting-2221,#conference-biltek,#accepted-conference-contributions,#biltek-conference'):
+            if s.select('#latest-academic-updates,#visiting-researcher-plans,#cost-endueai,#cost-membership,#visiting-2221,#conference-biltek,#accepted-conference-contributions,#biltek-conference,#publication-metrics'):
                 for old in s.select('link[data-academic-updates]'): old.decompose()
                 css = s.new_tag('link', rel='stylesheet', href=pre + 'assets/academic-updates.css', attrs={'data-academic-updates': 'true'})
                 s.head.append(css)

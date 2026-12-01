@@ -72,6 +72,7 @@
     feedback.addEventListener('change',apply);apply();
   }
   const pubQuery=document.getElementById('pub-query'),pubYear=document.getElementById('pub-year');
+  const pubQuartile=document.getElementById('pub-quartile'),pubIndex=document.getElementById('pub-index');
   if(pubQuery && pubYear){
     const list=[...document.querySelectorAll('.publication')],count=document.getElementById('pub-count'),reset=document.getElementById('pub-reset');
     const empty=document.createElement('p');empty.className='no-results';empty.textContent=ui.noPubs;empty.hidden=true;
@@ -81,14 +82,17 @@
     const params=getState(),q=params.get('q'),y=params.get('year');
     if(q)pubQuery.value=q.substring(0,120);
     if(y && [...pubYear.options].some(o=>o.value===y))pubYear.value=y;
+    for(const [control,param] of [[pubQuartile,'quartile'],[pubIndex,'index']]){const value=params.get(param);if(control&&value&&[...control.options].some(o=>o.value===value))control.value=value;}
+    const facet=(control,value)=>!control||control.value==='all'||control.value===(value||'unknown');
     const apply=(store=true)=>{
       let n=0;
-      for(const row of list){const good=(pubYear.value==='all'||row.dataset.year===pubYear.value)&&matches(norm(row.textContent),pubQuery.value);row.hidden=!good;if(good)n++;}
+      for(const row of list){const good=(pubYear.value==='all'||row.dataset.year===pubYear.value)&&facet(pubQuartile,row.dataset.quartile)&&facet(pubIndex,row.dataset.index)&&matches(norm(row.textContent),pubQuery.value);row.hidden=!good;if(good)n++;}
       if(count)count.textContent=ui.selected(n);empty.hidden=n>0;
-      if(store)saveState({q:pubQuery.value.trim(),year:pubYear.value});
+      if(store)saveState({q:pubQuery.value.trim(),year:pubYear.value,quartile:pubQuartile?.value,index:pubIndex?.value});
     };
     pubQuery.addEventListener('input',()=>apply());pubYear.addEventListener('change',()=>apply());
-    reset?.addEventListener('click',()=>{pubQuery.value='';pubYear.value='all';apply();pubQuery.focus()});
+    for(const control of [pubQuartile,pubIndex])control?.addEventListener('change',()=>apply());
+    reset?.addEventListener('click',()=>{pubQuery.value='';pubYear.value='all';for(const control of [pubQuartile,pubIndex])if(control)control.value='all';apply();pubQuery.focus()});
     apply(false);
   }
   const programme=document.getElementById('project-programme');

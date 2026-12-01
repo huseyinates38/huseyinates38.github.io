@@ -88,8 +88,12 @@ function create(data,corpus){
   if(/lebenslauf|\bcv\b|werdegang/.test(q))return result('Auf der Seite „Über mich und Lebenslauf“ finden Sie den akademischen Werdegang sowie Lebensläufe auf Englisch und Türkisch. Deren Inhaltsdaten sind getrennt vom Aktualisierungsdatum der Seite angegeben.',[ref('Über mich und Lebenslauf','about.html')]);
   if(/publikat|veroffentlich|artikel|papers/.test(q)){
    let pubs=data.publications;const year=q.match(/\b20\d{2}\b/);if(year)pubs=pubs.filter(x=>x.year.includes(year[0]));
+   const quartile=q.match(/\bq[1-4]\b/),index=q.match(/\b(?:ssci|scie|esci|ahci)\b/);
+   if(quartile)pubs=pubs.filter(x=>x.journal_metrics?.quartile===quartile[0].toUpperCase());
+   if(index)pubs=pubs.filter(x=>x.journal_metrics?.index===index[0].toUpperCase());
    if(!pubs.length)return result('Im öffentlichen Verzeichnis wurde keine passende Publikation gefunden.',[ref('Publikationen','publications.html')]);
-   return result('Ausgewählte Originaleinträge aus dem Publikationsverzeichnis:\n\n'+pubs.slice(0,3).map(x=>'• '+x.citation).join('\n\n'),[ref('Publikationen und DOI-Links','publications.html')]);
+   const intro=quartile||index?`${pubs.length} passende ausgewählte Publikationen (bereitgestellte Zeitschriftenkennzahlen; JCR-Jahr/Kategorie nicht angegeben). Bis zu drei Einträge:\n\n`:'Ausgewählte Originaleinträge aus dem Publikationsverzeichnis:\n\n';
+   return result(intro+pubs.slice(0,3).map(x=>'• '+x.citation).join('\n\n'),[ref('Publikationen und DOI-Links','publications.html')]);
   }
   if(/forschungsgebiet|forschungsschwerpunkt|woran.*(forscht|arbeitet)|welche.*themen|wer ist huseyin/.test(q)){
    lastPerson=null;lastProject=null;

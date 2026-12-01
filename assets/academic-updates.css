@@ -27,3 +27,15 @@
 #conference-biltek .status-pill{max-width:100%;white-space:normal}
 @media(max-width:700px){.conference-detail-grid{grid-template-columns:1fr}}
 @media(max-width:700px){.academic-update-grid,.visiting-plan-grid,.working-group-grid{grid-template-columns:1fr}.academic-update-card,.visiting-plan-card,.working-group-card{padding:1.25rem}}
+/* Source-labelled journal metrics: one compact metadata row per article. */
+.journal-metrics-overview{margin:0 0 1.2rem;padding:1.05rem 1.2rem;background:#f2f7fa;border:1px solid #d3e4f0;border-radius:10px;min-width:0}
+.journal-metrics-overview h2{font-size:1.08rem!important;margin:0 0 .5rem!important;line-height:1.4}
+.journal-metrics-totals{font-weight:700;font-size:1.02rem;margin:.3rem 0}
+.journal-metrics-source{font-size:.84rem;line-height:1.5;color:#536a72;margin:.4rem 0 0}
+.publication .journal-metrics{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem;margin:.65rem 0 0!important;line-height:1.35!important}
+.journal-metric{display:inline-block;padding:.22rem .55rem;font-size:.8rem;font-weight:600;color:#264657;border:1px solid #cedce5;background:#f5f8fa;border-radius:5px;white-space:normal}
+.journal-metric.quartile-q1{color:#176854;border-color:#bdd8cf;background:#edf6f1}
+.journal-metric.quartile-q4{color:#475569;border-color:#d5dbe0;background:#f4f5f7}
+#pub-quartile,#pub-index{max-width:100%;min-width:0}
+.toolbar:has(#pub-quartile){flex-wrap:wrap}
+@media(max-width:680px){.toolbar:has(#pub-quartile)>*{min-width:0;max-width:100%}.journal-metrics-overview{padding:.9rem}.journal-metric{font-size:.76rem}}

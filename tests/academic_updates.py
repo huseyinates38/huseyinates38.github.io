@@ -34,6 +34,7 @@ FUNDING = CFG['publication']['funding']
 import sys
 sys.path.insert(0, str(ROOT / 'scripts'))
 from public_retirements import REVIEWED as RETIREMENT_REVIEWED, REMOVED, RETIRED_TEXT, date_label
+from publication_metrics import RECORDS as JOURNAL_METRICS, get_record, annotation, LABELS as METRIC_LABELS
 CV_REVIEWED = max(VISITING['reviewed'], FUNDING['reviewed'], RETIREMENT_REVIEWED)
 CV_DATE = {lang: date_label(CV_REVIEWED, lang) for lang in ('en', 'tr', 'de')}
 LANGS = ('en', 'tr', 'de')
@@ -147,6 +148,18 @@ def static_checks(report):
         assert FUNDING['note'][lang] in text(docs['index.html'].select_one('#latest-academic-updates'))
         assert pubs.select_one('#pub-year option[value="2027"]')
         assert re.search(r'\b24\b', text(pubs.select_one('#pub-count')))
+        assert text(pubs.select_one('#publication-metrics .journal-metrics-source')) == METRIC_LABELS[lang]['source']
+        assert len(pubs.select('.publication[data-quartile="Q1"]')) == 22
+        assert len(pubs.select('.publication[data-quartile="Q4"]')) == 2
+        assert len(pubs.select('.publication[data-index="SSCI"]')) == 23
+        assert len(pubs.select('.publication[data-index="SCIE"]')) == 1
+        for article in pubs.select('.publication'):
+            doi = article.select_one('a[href*="doi.org/"]')['href'].split('doi.org/',1)[1].casefold()
+            row = JOURNAL_METRICS[doi]
+            assert article['data-quartile'] == row['quartile'] and article['data-index'] == row['index']
+            assert article['data-impact-factor'] == row['impact_factor']
+            metric = text(article.select_one('.journal-metrics'))
+            assert all(x in metric for x in (row['quartile'],row['index'],row['impact_factor']))
         assert docs['index.html'].select_one('a[href="publications.html#' + item['id'] + '"]')
         assert docs['index.html'].select_one('#latest-academic-updates')
 
@@ -252,6 +265,9 @@ def static_checks(report):
         assert facts['projects']['cost']['url'] == 'proposal-sciepi-feedback.html'
         assert facts['projects']['endueai']['url'] == 'research-network.html#cost-endueai'
         assert len(facts['publications']) == 24
+        assert sum(p['journal_metrics']['quartile']=='Q1' for p in facts['publications']) == 22
+        assert sum(p['journal_metrics']['quartile']=='Q4' for p in facts['publications']) == 2
+        assert all(p['journal_metrics']['jcr_year'] is None for p in facts['publications'])
         assert len([p for p in facts['publications'] if DOI in p['citation']]) == 1
         paper_facts = next(p for p in facts['publications'] if DOI in p['citation'])
         assert paper_facts['funding']['award'] == FUNDING['award']
@@ -284,6 +300,9 @@ def download_checks(expected_dois, report):
     downloads = SITE / 'downloads'
     records = json.loads((downloads / 'publication-records.json').read_text())
     assert len(records) == 24 and {r['doi'].lower() for r in records} == expected_dois
+    assert set(JOURNAL_METRICS) == expected_dois
+    for record in records:
+        assert record['journal_metrics'] == get_record(record['doi'])
     assert all(record['title'] != CONFERENCE_TITLE for record in records)
     paper = next(r for r in records if r['doi'].lower() == DOI)
     assert (str(paper['year']), paper['volume'], paper['article_number']) == ('2027', '258', '105805')
@@ -307,6 +326,9 @@ def download_checks(expected_dois, report):
         assert len(pages) == 4 and all(date in p for p in pages), (lang, 'CV pages/date')
         all_text = '\n'.join(pages)
         assert FUNDING['award'] in pages[1]
+        for doi in (DOI,'10.1186/s41239-026-00614-9','10.1007/s10639-024-12970-y','10.30191/ETS.202401_27(1).RP05'):
+            row = get_record(doi)
+            assert all(x in pages[1] for x in (row['index'],row['impact_factor'],row['quartile']))
         assert normalized(CONFERENCE_TITLE) in normalized(' '.join(all_text.split())), (lang, 'conference missing from PDF CV')
         assert normalized(CONFERENCE['status'][lang]) in normalized(all_text), (lang, 'accepted status missing from PDF CV')
         assert DOI in all_text and all(x in all_text for x in ('CA25177', 'WG1', 'WG6'))
@@ -429,7 +451,14 @@ def browser_checks(report):
                             assert re.search(r'\b1\b', page.locator('#pub-count').inner_text())
                             page.locator('#pub-reset').click()
                             expect(page.locator('.publication:visible')).to_have_count(24)
-                            report['browser_interactions'] += 2
+                            page.locator('#pub-quartile').select_option('Q4')
+                            expect(page.locator('.publication:visible')).to_have_count(2)
+                            page.locator('#pub-index').select_option('SCIE')
+                            expect(page.locator('.publication:visible')).to_have_count(1)
+                            assert '10.1080/03670244.2020.1865339' in page.locator('.publication:visible').inner_text()
+                            page.locator('#pub-reset').click()
+                            expect(page.locator('.publication:visible')).to_have_count(24)
+                            report['browser_interactions'] += 5
                         elif name == VISITING_PAGE:
                             assert page.locator('.visiting-plan-card:visible').count() == 4
                         elif name == 'assistant.html':

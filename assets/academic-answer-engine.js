@@ -136,10 +136,14 @@ function create(data,corpus){
   if(/yayin|makale|publication|paper/.test(n)&&!explicitProject){
    let pubs=data.publications;
    const year=n.match(/\b20\d{2}\b/);if(year)pubs=pubs.filter(x=>x.year.includes(year[0]));
+   const quartile=n.match(/\bq[1-4]\b/),index=n.match(/\b(?:ssci|scie|esci|ahci)\b/);
+   if(quartile)pubs=pubs.filter(x=>x.journal_metrics?.quartile===quartile[0].toUpperCase());
+   if(index)pubs=pubs.filter(x=>x.journal_metrics?.index===index[0].toUpperCase());
    const ks=terms(n).filter(k=>!['yayin','yayinlar','yayinlari','makale','makaleler','son','guncel','recent','publications','latest','papers'].some(w=>k.startsWith(w))&&!/^20\d{2}$/.test(k));
-   if(ks.length){const ranked=pubs.map(x=>({x,score:ks.filter(k=>clean(x.citation).includes(k)).length})).filter(x=>x.score).sort((a,b)=>b.score-a.score);if(ranked.length)pubs=ranked.map(x=>x.x);}
+   if(ks.length&&!quartile&&!index){const ranked=pubs.map(x=>({x,score:ks.filter(k=>clean(x.citation).includes(k)).length})).filter(x=>x.score).sort((a,b)=>b.score-a.score);if(ranked.length)pubs=ranked.map(x=>x.x);}
    if(!pubs.length)return result(p('No matching publication is listed in the public catalogue.','Açık yayın kataloğunda eşleşen bir kayıt bulunmuyor.'),[source(p('Publications','Yayınlar'),'publications.html')]);
-   return result(p('Selected records from the website’s publication list:\n','Sitenin yayın listesinden seçili kayıtlar:\n')+pubs.slice(0,3).map(x=>'• '+x.citation.replace(/\s*↗/g,'')).join('\n\n'),[source(p('Full publication list and DOI links','Tam yayın listesi ve DOI bağlantıları'),'publications.html')]);
+   const intro=quartile||index?p(`${pubs.length} matching selected publications (journal metrics supplied by the owner; JCR year/category not specified). Showing up to three:\n`,`${pubs.length} eşleşen seçilmiş yayın (sağlanan dergi metrikleri; JCR yılı/kategorisi belirtilmedi). En fazla üç kayıt gösteriliyor:\n`):p('Selected records from the website’s publication list:\n','Sitenin yayın listesinden seçili kayıtlar:\n');
+   return result(intro+pubs.slice(0,3).map(x=>'• '+x.citation.replace(/\s*↗/g,'')).join('\n\n'),[source(p('Full publication list and DOI links','Tam yayın listesi ve DOI bağlantıları'),'publications.html')]);
   }
   if(/arastirma alan|hangi konu|ne.*calis|calisma alan|research (area|focus|topic)|what.*research|huseyin ates kim|huseyin kim/.test(n)){
    lastPerson=null;lastProject=null;

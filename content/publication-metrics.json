@@ -1,0 +1,155 @@
+{
+  "schema_version": 1,
+  "recorded_on": "2026-12-01",
+  "source": "Owner-supplied selected-publication list, 1 December 2026",
+  "jcr_year": null,
+  "jcr_category": null,
+  "independently_verified": false,
+  "notes": "Values and index labels are transcribed exactly from the supplied list. They describe journals, not article-level impact. No common JCR reference year/category or historical publication-year quartile is inferred.",
+  "records": {
+    "10.1016/j.compedu.2026.105805": {
+      "journal": "Computers & Education",
+      "index": "SSCI",
+      "impact_factor": "13.2",
+      "quartile": "Q1"
+    },
+    "10.1186/s41239-026-00614-9": {
+      "journal": "International Journal of Educational Technology in Higher Education",
+      "index": "SSCI",
+      "impact_factor": "38.7",
+      "quartile": "Q1"
+    },
+    "10.1007/s10639-026-13975-5": {
+      "journal": "Education and Information Technologies",
+      "index": "SSCI",
+      "impact_factor": "7.2",
+      "quartile": "Q1"
+    },
+    "10.3389/fpsyg.2026.1868005": {
+      "journal": "Frontiers in Psychology",
+      "index": "SSCI",
+      "impact_factor": "3.8",
+      "quartile": "Q1"
+    },
+    "10.1080/10494820.2025.2564738": {
+      "journal": "Interactive Learning Environments",
+      "index": "SSCI",
+      "impact_factor": "6.7",
+      "quartile": "Q1"
+    },
+    "10.1007/s10639-024-12970-y": {
+      "journal": "Education and Information Technologies",
+      "index": "SSCI",
+      "impact_factor": "7.2",
+      "quartile": "Q1"
+    },
+    "10.1007/s10639-025-13480-1": {
+      "journal": "Education and Information Technologies",
+      "index": "SSCI",
+      "impact_factor": "7.2",
+      "quartile": "Q1"
+    },
+    "10.1080/10494820.2025.2457350": {
+      "journal": "Interactive Learning Environments",
+      "index": "SSCI",
+      "impact_factor": "6.7",
+      "quartile": "Q1"
+    },
+    "10.1007/s10639-025-13731-1": {
+      "journal": "Education and Information Technologies",
+      "index": "SSCI",
+      "impact_factor": "7.2",
+      "quartile": "Q1"
+    },
+    "10.1007/s10639-024-12892-9": {
+      "journal": "Education and Information Technologies",
+      "index": "SSCI",
+      "impact_factor": "7.2",
+      "quartile": "Q1"
+    },
+    "10.1007/s10639-025-13344-8": {
+      "journal": "Education and Information Technologies",
+      "index": "SSCI",
+      "impact_factor": "7.2",
+      "quartile": "Q1"
+    },
+    "10.1007/s10639-025-13481-0": {
+      "journal": "Education and Information Technologies",
+      "index": "SSCI",
+      "impact_factor": "7.2",
+      "quartile": "Q1"
+    },
+    "10.30191/ets.202401_27(1).rp05": {
+      "journal": "Educational Technology & Society",
+      "index": "SSCI",
+      "impact_factor": "7.1",
+      "quartile": "Q1"
+    },
+    "10.1080/10494820.2023.2255232": {
+      "journal": "Interactive Learning Environments",
+      "index": "SSCI",
+      "impact_factor": "6.7",
+      "quartile": "Q1"
+    },
+    "10.1007/s10639-023-12382-4": {
+      "journal": "Education and Information Technologies",
+      "index": "SSCI",
+      "impact_factor": "7.2",
+      "quartile": "Q1"
+    },
+    "10.1111/jcal.12931": {
+      "journal": "Journal of Computer Assisted Learning",
+      "index": "SSCI",
+      "impact_factor": "5.7",
+      "quartile": "Q1"
+    },
+    "10.1080/10494820.2023.2194928": {
+      "journal": "Interactive Learning Environments",
+      "index": "SSCI",
+      "impact_factor": "6.7",
+      "quartile": "Q1"
+    },
+    "10.1007/s10639-022-11239-6": {
+      "journal": "Education and Information Technologies",
+      "index": "SSCI",
+      "impact_factor": "7.2",
+      "quartile": "Q1"
+    },
+    "10.1007/s10639-022-11539-x": {
+      "journal": "Education and Information Technologies",
+      "index": "SSCI",
+      "impact_factor": "7.2",
+      "quartile": "Q1"
+    },
+    "10.1007/s10639-021-10671-4": {
+      "journal": "Education and Information Technologies",
+      "index": "SSCI",
+      "impact_factor": "7.2",
+      "quartile": "Q1"
+    },
+    "10.1080/03670244.2020.1865339": {
+      "journal": "Ecology of Food and Nutrition",
+      "index": "SCIE",
+      "impact_factor": "1.763",
+      "quartile": "Q4"
+    },
+    "10.33225/jbse/21.20.573": {
+      "journal": "Journal of Baltic Science Education",
+      "index": "SSCI",
+      "impact_factor": "1.232",
+      "quartile": "Q4"
+    },
+    "10.30191/ets.202104_24(2).0004": {
+      "journal": "Educational Technology & Society",
+      "index": "SSCI",
+      "impact_factor": "7.1",
+      "quartile": "Q1"
+    },
+    "10.1016/j.spc.2020.07.006": {
+      "journal": "Sustainable Production and Consumption",
+      "index": "SSCI",
+      "impact_factor": "9.2",
+      "quartile": "Q1"
+    }
+  }
+}
