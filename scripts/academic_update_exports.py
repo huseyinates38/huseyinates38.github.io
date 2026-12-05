@@ -25,6 +25,7 @@ from pypdf import PdfReader
 import build_professional_docs as documents
 from public_retirements import REVIEWED as RETIREMENT_REVIEWED, RETIRED_TEXT
 from publication_metrics import get_record, annotate_cv, REVIEWED as METRICS_REVIEWED
+from collaboration_caiyan_liu import DATA as CAIYAN, REVIEWED as CAIYAN_REVIEWED
 
 ROOT = Path(__file__).resolve().parents[1]
 SITE = ROOT / '_site'
@@ -267,6 +268,7 @@ def _cv_pages(publication, visiting, cost, reviewed, lang, baseline, conference)
              else 'Araştırma geliştirme ve kongreler')
     development_page = [('title', title), ('subtitle', 'Hüseyin Ateş · ' + current_date)]
     development_page.extend(development_blocks)
+    development_page.insert(3, ('small', CAIYAN['locales'][lang]['cv']))
     development_page.extend([
         ('h', 'Accepted conference contributions' if lang == 'en' else 'Kabul edilen kongre bildirileri'),
         ('p', conference['paper_title'] + '.'),
@@ -354,7 +356,7 @@ def update_downloads(publication, visiting, cost, reviewed='2026-11-25'):
     pages = {}
     documents.fonts()
     baseline = _baseline_cv_pages()
-    cv_reviewed = max(visiting.get('reviewed', reviewed), publication.get('funding', {}).get('reviewed', ''), RETIREMENT_REVIEWED, METRICS_REVIEWED)
+    cv_reviewed = max(visiting.get('reviewed', reviewed), publication.get('funding', {}).get('reviewed', ''), RETIREMENT_REVIEWED, METRICS_REVIEWED, CAIYAN_REVIEWED)
     date.fromisoformat(cv_reviewed)
     with _dated_export(cv_reviewed):
         for lang, stem in stems.items():

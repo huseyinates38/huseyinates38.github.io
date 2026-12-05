@@ -169,3 +169,23 @@ The Türkiye–UAE AÜB STEM proposal will not proceed. Remove it from every pub
 `content/publication-metrics.json` records the exact DOI-keyed journal classifications and impact-factor values supplied by the owner for 24 selected articles (22 Q1, 2 Q4; 24 SSCI, following the owner's subsequent explicit index correction). This is a supplied metrics record, not a new independent Clarivate verification. JCR reference year and subject category are unspecified; do not assign one common year or imply that these are publication-year quartiles or article-level metrics. Keep the 1.763/Q4 Ecology of Food and Nutrition and 1.232/Q4 Journal of Baltic Science Education values distinct. Both are labelled SSCI under the owner's corrected public catalogue; the original SCIE classification and subsequent correction are documented in the registry provenance, not independently verified. `scripts/publication_metrics.py` applies the record in EN/TR/DE, JSON exports, assistant data and the existing short CV selection. Future DOI records without verified or explicitly supplied metrics receive no guessed values. A verified update must identify the JCR edition/year, category and source, retain the original supplied precision where appropriate, and must not use Google Scholar or Scimago quartiles as JCR substitutes.
 
 The owner corrected the career-wide **published SSCI article count to 24** on 1 December 2026, and then explicitly corrected the selected-list summary to **24 SSCI · 22 Q1 · 2 Q4**, requesting removal of SCIE. Preserve the same 24 DOI records, their supplied impact factors and Q classifications. Both the count and the corrected index label for Ecology of Food and Nutrition are owner-reported, not independently verified against Web of Science. If reliable database evidence conflicts with the supplied classification, report the discrepancy rather than silently overriding it. Keep career and catalogue scopes separate even when the values coincide.
+
+
+## Ongoing research collaboration — 5 December 2026
+
+Owner-authorized record: Caiyan Liu (Beijing Normal University, China),
+ongoing manuscript development since November 2026 on science teachers’
+evaluation of AI-generated lessons and independent pedagogical judgement.
+Conceptual framing, literature review and joint discussion development are the
+public research contribution. The affiliation is supported by the publisher’s
+separate author record https://doi.org/10.1186/s41239-026-00645-2; this is not a
+joint publication with Hüseyin Ateş. Do not infer an academic rank, degree,
+accepted manuscript, funded project or institutional partnership.
+
+The localized public registry is `content/collaboration-caiyan-liu.json`;
+`scripts/collaboration_caiyan_liu.py` applies it after historical build stages
+and before final search and assistant rebuilding. The separate network-poster
+snapshot counts remain unchanged. Include the ongoing collaboration in the
+public CV development section, not the publication catalogue. Preserve this
+record unless updated evidence warrants a status change. No private messages,
+contact details, unpublished results or attachments are published.

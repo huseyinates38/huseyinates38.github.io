@@ -102,6 +102,7 @@ jobs:
           node --check _site/assets/academic-answer-engine.js
           node --check _site/assets/german-guide.js
           python tests/academic_updates.py --browser
+          python tests/collaboration_caiyan_liu.py
       - name: Retain browser and quality reports
         if: always()
         uses: actions/upload-artifact@v4

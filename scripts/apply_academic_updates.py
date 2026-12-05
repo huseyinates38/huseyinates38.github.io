@@ -18,6 +18,7 @@ from bs4 import BeautifulSoup as Soup
 from add_1002_team import normalized, encoded, dom
 from build_german import knowledge
 from academic_update_exports import update_downloads
+from collaboration_caiyan_liu import apply as apply_caiyan, PAGE as CAIYAN_PAGE, REVIEWED as CAIYAN_REVIEWED, AFFECTED_PAGES as CAIYAN_AFFECTED
 from public_retirements import apply as apply_retirements, REMOVED, AFFECTED, REVIEWED as RETIREMENT_REVIEWED
 from publication_metrics import apply as apply_metrics, record_for_article, annotation, REVIEWED as METRICS_REVIEWED, CAREER_SSCI, CAREER_LABELS
 
@@ -394,12 +395,13 @@ def main():
     visiting = json.loads((ROOT / 'content/visiting-2221.json').read_text())
     conference = json.loads((ROOT / 'content/conference-biltek-2027.json').read_text())
     funding = cfg['publication'].get('funding', {})
-    release_reviewed = max(cfg['reviewed'], visiting['reviewed'], conference['reviewed'], funding.get('reviewed', ''), RETIREMENT_REVIEWED, METRICS_REVIEWED)
+    release_reviewed = max(cfg['reviewed'], visiting['reviewed'], conference['reviewed'], funding.get('reviewed', ''), RETIREMENT_REVIEWED, METRICS_REVIEWED, CAIYAN_REVIEWED)
     publication_pages = {'publications.html', 'index.html', 'about.html', 'assistant.html', 'search.html', funding.get('project_page')}
     def page_reviewed(name):
         base = visiting['reviewed'] if name in visiting_pages else cfg['reviewed']
         if name in publication_pages: base = max(base, funding.get('reviewed', ''))
         if name in ('index.html', 'publications.html', 'assistant.html', 'search.html', 'about.html'): base = max(base, METRICS_REVIEWED, CAREER_SSCI['recorded_on'])
+        if name in CAIYAN_AFFECTED: base = max(base, CAIYAN_REVIEWED)
         return max(base, RETIREMENT_REVIEWED) if name in AFFECTED else base
     visiting_pages = {VISITING_PAGE, 'index.html', 'proposals.html', 'team.html',
                       'about.html', 'assistant.html', 'search.html',
@@ -419,6 +421,7 @@ def main():
         conference_sections(docs, conference, lang)
         apply_retirements(docs, lang)
         apply_metrics(docs, lang)
+        apply_caiyan(docs, lang)
         for name in REMOVED:
             (folder / name).unlink(missing_ok=True)
         bundle = refresh_derived(docs, cfg, visiting, conference, lang, pub_id)
@@ -478,14 +481,15 @@ def main():
                 row.lastmod.string = page_reviewed(name)
     existing_urls = {text(n) for n in sitemap.find_all('loc')}
     for lang in ('en', 'tr', 'de'):
-        url = BASE + ('' if lang == 'en' else lang + '/') + conference['page']
-        if url in existing_urls: continue
-        row = sitemap.new_tag('url'); loc = sitemap.new_tag('loc'); loc.string = url; row.append(loc)
-        for alt in ('en', 'tr', 'de', 'x-default'):
-            href = BASE + ('' if alt in ('en', 'x-default') else alt + '/') + conference['page']
-            row.append(sitemap.new_tag('xhtml:link', attrs={'rel': 'alternate', 'hreflang': alt, 'href': href}))
-        date = sitemap.new_tag('lastmod'); date.string = conference['reviewed']; row.append(date)
-        sitemap.urlset.append(row)
+        for page, reviewed in ((conference['page'], conference['reviewed']), (CAIYAN_PAGE, CAIYAN_REVIEWED)):
+            url = BASE + ('' if lang == 'en' else lang + '/') + page
+            if url in existing_urls: continue
+            row = sitemap.new_tag('url'); loc = sitemap.new_tag('loc'); loc.string = url; row.append(loc)
+            for alt in ('en', 'tr', 'de', 'x-default'):
+                href = BASE + ('' if alt in ('en', 'x-default') else alt + '/') + page
+                row.append(sitemap.new_tag('xhtml:link', attrs={'rel': 'alternate', 'hreflang': alt, 'href': href}))
+            date = sitemap.new_tag('lastmod'); date.string = reviewed; row.append(date)
+            sitemap.urlset.append(row)
     (SITE / 'sitemap.xml').write_text(str(sitemap))
     report = {'result': 'built', 'reviewed': release_reviewed, 'languages': ['en', 'tr', 'de'],
               'selected_publications': count, 'visiting_2221_applications': len(visiting['members']),

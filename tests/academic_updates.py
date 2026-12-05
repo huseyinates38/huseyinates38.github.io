@@ -35,7 +35,8 @@ import sys
 sys.path.insert(0, str(ROOT / 'scripts'))
 from public_retirements import REVIEWED as RETIREMENT_REVIEWED, REMOVED, RETIRED_TEXT, date_label
 from publication_metrics import RECORDS as JOURNAL_METRICS, get_record, annotation, LABELS as METRIC_LABELS, CAREER_SSCI, CAREER_LABELS
-CV_REVIEWED = max(VISITING['reviewed'], FUNDING['reviewed'], RETIREMENT_REVIEWED)
+from collaboration_caiyan_liu import REVIEWED as CAIYAN_REVIEWED
+CV_REVIEWED = max(VISITING['reviewed'], FUNDING['reviewed'], RETIREMENT_REVIEWED, CAIYAN_REVIEWED)
 CV_DATE = {lang: date_label(CV_REVIEWED, lang) for lang in ('en', 'tr', 'de')}
 LANGS = ('en', 'tr', 'de')
 DOI = '10.1016/j.compedu.2026.105805'
