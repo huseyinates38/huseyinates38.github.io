@@ -4,6 +4,10 @@ No private correspondence, identifiers, unpublished results or funding claims.
 from pathlib import Path
 import copy
 import json
+from io import BytesIO
+from urllib.parse import urlsplit
+from urllib.request import Request, urlopen
+from PIL import Image
 from html import escape as e
 from bs4 import BeautifulSoup as Soup
 from add_1002_team import encoded, normalized, text
@@ -17,6 +21,41 @@ SLUG = DATA['slug']
 REVIEWED = DATA['reviewed']
 AFFECTED_PAGES = {PAGE, 'team.html', 'research-network.html', 'index.html', 'about.html', 'assistant.html', 'search.html'}
 BASE = 'https://huseyinates38.github.io/'
+LOGO = json.loads((ROOT / 'content/institution-logo-sources.json').read_text())['bnu']['selected']
+LOGO_PATH = Path('assets/institutions') / LOGO['path']
+LOGO_ALT = {
+    'en': 'Beijing Normal University logo',
+    'tr': 'Beijing Normal University logosu',
+    'de': 'Logo der Beijing Normal University',
+}
+
+def install_logo():
+    """Publish the official logo locally, so visitors do not depend on a hotlink."""
+    target = ROOT / '_site' / LOGO_PATH
+    if target.is_file():
+        return
+    local = ROOT / LOGO_PATH
+    if local.is_file():
+        data = local.read_bytes()
+    else:
+        request = Request(LOGO['source'], headers={
+            'User-Agent': 'Academic-Website-Logo-Verification/1.0',
+            'Accept': 'image/jpeg',
+        })
+        with urlopen(request, timeout=30) as response:
+            final = urlsplit(response.geturl())
+            if final.scheme != 'https' or final.hostname != 'english.bnu.edu.cn':
+                raise ValueError('Unexpected BNU logo source redirect')
+            data = response.read(2_000_001)
+    if len(data) > 2_000_000:
+        raise ValueError('Unexpected BNU logo file size')
+    with Image.open(BytesIO(data)) as image:
+        if image.format != 'JPEG' or image.width < 300 or not 3.3 < image.width / image.height < 4.1:
+            raise ValueError('Unexpected official BNU logo image')
+        image.verify()
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_bytes(data)
+
 
 def fragment(html):
     return Soup(html, 'html.parser')
@@ -25,9 +64,13 @@ def apply(docs, lang):
     l = DATA['locales'][lang]
     name = DATA['name']
     institution = DATA['institution']
+    install_logo()
+    prefix = '' if lang == 'en' else '../'
+    logo_url = prefix + LOGO_PATH.as_posix()
     affiliation = (
         f'<div class="affiliation-list"><div class="affiliation-item">'
-        f'<span class="institution-mark institution-text-mark" aria-label="{e(institution)}">BNU</span>'
+        f'<span class="institution-mark"><img src="{e(logo_url)}" alt="{e(LOGO_ALT[lang])}" '
+        f'width="120" height="54" loading="lazy" decoding="async"/></span>'
         f'<div><span class="affiliation-kind">{e(l["institution_label"])}</span>'
         f'<a class="institution-name" href="{e(DATA["institution_url"])}">{e(institution)}</a>'
         f'<span class="country-tag">{e(l["country"])}</span></div></div></div>'
@@ -94,7 +137,7 @@ def apply(docs, lang):
     network = docs['research-network.html']
     section = fragment(
         f'<section class="section white" id="collaboration-caiyan-liu"><div class="container">'
-        f'<h2>{e(l["network"])}</h2><p><strong>{e(name)}</strong> · {e(institution)}</p>'
+        f'<h2>{e(l["network"])}</h2><p><strong>{e(name)}</strong></p>{affiliation}'
         f'<p>{e(l["summary"])}</p><p>{e(l["boundary"])}</p>{profile_link}</div></section>'
     ).section
     old = network.select_one('#collaboration-caiyan-liu')
@@ -109,9 +152,14 @@ def apply(docs, lang):
     home.append(fragment(
         f'<article class="academic-update-card" data-person="{SLUG}">'
         f'<p class="micro-label">{e(l["role"])}</p><h3>{e(name)}</h3>'
-        f'<p>{e(institution)} · {e(l["country"])}</p><p>{e(l["topic"])}</p>'
+        f'{affiliation}<p>{e(l["topic"])}</p>'
         f'<p>{e(l["stage"])}</p>{profile_link}</article>'
     ).article)
+
+    for page_name in (PAGE, 'team.html', 'research-network.html', 'index.html'):
+        page = docs[page_name]
+        if not page.select_one('link[href*="team-directory.css"]'):
+            page.head.append(page.new_tag('link', rel='stylesheet', href=prefix + 'assets/team-directory.css'))
 
     facts_tag = docs['assistant.html'].select_one('#assistant-facts')
     facts = json.loads(facts_tag.string)

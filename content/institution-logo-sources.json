@@ -903,5 +903,28 @@
       ],
       "dark_background": false
     }
+  },
+  "bnu": {
+    "institution": "bnu",
+    "homepage": "https://english.bnu.edu.cn/",
+    "candidates": [
+      {
+        "path": "bnu.jpeg",
+        "source": "https://english.bnu.edu.cn/images/2025-06/1d90371b4858477794a9119a141c3049.jpeg",
+        "type": "official institution logo",
+        "source_page": "https://english.bnu.edu.cn/about/generalinformation/",
+        "dark_background": false
+      }
+    ],
+    "errors": [],
+    "selected": {
+      "path": "bnu.jpeg",
+      "source": "https://english.bnu.edu.cn/images/2025-06/1d90371b4858477794a9119a141c3049.jpeg",
+      "type": "official institution logo",
+      "source_page": "https://english.bnu.edu.cn/about/generalinformation/",
+      "dark_background": false,
+      "reviewed": "2026-12-06",
+      "note": "Official blue emblem and bilingual wordmark; copied without alteration into the final release. If a versioned copy is present, use it rather than fetching again."
+    }
   }
 }
