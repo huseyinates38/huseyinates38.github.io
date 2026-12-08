@@ -13,8 +13,12 @@ def main():
     assert manifest['version']=='3.2'
     s=Soup((SITE/'projects.html').read_text(),'html.parser')
     funded=s.find(id='funded-projects')
-    assert funded and len(funded.select('.project-summary'))==2
-    assert len(s.select('#completed-projects .project-summary'))==1
+    completed=s.find(id='completed-projects')
+    assert funded and len(funded.select('.project-summary'))==1
+    assert completed and len(completed.select('.project-summary'))==2
+    for project in ('project-vr-stem-vietnam.html','project-vr-circulatory-system.html'):
+        assert completed.find('a',href=project),project
+        assert not funded.find('a',href=project),project
     assert '3501' not in funded.get_text() and not funded.find('a',href='project-robot-virtual-agent.html')
     proposals=json.loads((ROOT/'content/research-pipeline.json').read_text())['proposals']
     assert len(proposals)==7 and sum(p['state']=='submitted' for p in proposals)==6
@@ -59,6 +63,6 @@ def main():
         assert any(r['url']==key for r in records),key
     if (SITE/'quality-report.json').is_file():
         q=json.loads((SITE/'quality-report.json').read_text());q['release']='3.2';q['search_records']=len(records);q['checks']+=['3501 excluded from awarded funding and public CV funded section','submitted vs planned proposal classification','collaborators precede graduate researchers','private source identifiers excluded from published content'];(SITE/'quality-report.json').write_text(json.dumps(q,indent=2))
-    print('EDITORIAL STATUS GATE: 2 other supported + 1 completed; 6 submitted, 1 planned proposal; people order and privacy checks passed.')
+    print('EDITORIAL STATUS GATE: 1 supported + 2 completed; 6 submitted, 1 planned proposal; people order and privacy checks passed.')
 
 if __name__=='__main__':main()
