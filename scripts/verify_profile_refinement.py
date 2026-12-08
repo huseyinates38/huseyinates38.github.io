@@ -62,7 +62,7 @@ def main():
    assert focus not in ['Project research team','Proje araştırma ekibi']
    assert stage not in ['Research team member','Araştırma ekibi üyesi','Research adviser','Araştırma danışmanı']
   network=read(pre+'research-network.html')
-  assert len(network.select('.network-country'))==22
+  assert len(network.select('.network-country'))==23
   assert network.select_one('#network-no-results[hidden]') and network.select_one('#network-reset')
   assert ('ülke' if tr else 'countries') in network.select_one('#network-count').get_text()
   paragraphs=[x.get_text(' ',strip=True) for x in network.select('main p') if len(x.get_text(' ',strip=True))>70]

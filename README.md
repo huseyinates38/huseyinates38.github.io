@@ -63,7 +63,7 @@ Serve `_site` for preview. **Root HTML files and earlier builders are preserved 
 - Current people and proposal/editorial CV section: `content/editorial-update.json`.
 - Current research-team roster and reviewed institution marks: `content/team-directory.json` and `content/institution-logo-sources.json`.
 - Ongoing research-relationship context: `content/ongoing-collaborations.json`.
-- The 22-country / 43-institution posters are source-derived graphics. They do not establish formal institutional partnerships.
+- The 23-country / 43-institution posters use the owner-supplied English and Turkish WebP files, with matching PDF downloads. They do not establish formal institutional partnerships.
 - Proposal status and public scope: `content/research-pipeline.json`.
 - Proposal, editorial and ongoing-study layouts: `scripts/build_v32.py`.
 - Existing publications and teaching examples: `content/expansion.json` and source templates.

@@ -114,16 +114,16 @@ REPL={
  'Görevlerin ayrımı.':'Editoryal görevlerin kapsamı',
  'Araştırma insanlarla gelişir.':'Araştırma ekibi ve iş birlikleri',
  'Uluslararası araştırma bağlantıları.':'Uluslararası araştırma ağı',
- 'Paylaşılan 2026–2028 ağ afişleri; COST başvuruları, yayın iş birlikleri, projeler ve görüşmeler kapsamında 22 ülke ve 43 kurumu kapsıyor.':'2026–2028 dönemine ilişkin araştırma ağı afişlerinde, COST başvuruları, ortak yayınlar, projeler ve akademik görüşmeler kapsamında 22 ülkeden 43 kurum yer alıyor.',
+ 'Paylaşılan 2026–2028 ağ afişleri; COST başvuruları, yayın iş birlikleri, projeler ve görüşmeler kapsamında 23 ülke ve 43 kurumu kapsıyor.':'2026–2028 dönemine ilişkin araştırma ağı afişlerinde, COST başvuruları, ortak yayınlar, projeler ve akademik görüşmeler kapsamında 23 ülkeden 43 kurum yer alıyor.',
  'Paylaşılan iki afişin web için optimize edilmiş gösterimleri.':'Araştırma ağına ilişkin iki afişin web ortamına uyarlanmış sürümleri.',
- 'Kurum adları ve 22/43 toplamları paylaşılan afişleri izler.':'Kurum listesi ve sayısal bilgiler, araştırma ağı afişlerinde yer alan kayıtlara dayanmaktadır.',
+ 'Kurum adları ve 23/43 toplamları paylaşılan afişleri izler.':'Kurum listesi ve sayısal bilgiler, araştırma ağı afişlerinde yer alan kayıtlara dayanmaktadır.',
  'Araştırma zaman çizelgesi':'Araştırma geçmişi',
  'Seçilmiş araştırma soruları, yayınlar ve akademik dönüm noktaları boyunca tarihli bir yolculuk.':'Araştırma konularının, seçilmiş yayınların ve akademik çalışmaların yıllara göre gelişimi.',
  'Görevler ve yayınlardan seçilmiş bir anlatım; eksiksiz kariyer kronolojisi veya araştırmanın gelişimine ilişkin nedensel açıklama değildir.':'Çizelge, akademik çalışmaların ve seçilmiş yayınların başlıca dönüm noktalarını göstermektedir.',
  'Sunulmuş, planlanan ve geliştirilmekte olan.':'Araştırma başvuruları ve hazırlık aşamasındaki çalışmalar',
  'Destek vaadi değil, durum bilgisi':'Başvuruların güncel durumları',
  '7 öneri. Farklı aşamalar.':'Araştırma önerileri ve başvuru durumları',
- 'Kurum adları ve 22/43 toplamları paylaşılan afişleri izler. Kişisel profillerdeki ek kurumlar, bu afiş kaydının toplamlarını değiştirmez.':'Kurumlar ve ülke sayıları, 2026–2028 araştırma ağı afişlerinde yer alan bilgiler esas alınarak derlenmiştir. Araştırmacıların kişisel profillerinde başka kurum bağlantıları da bulunabilir.',
+ 'Kurum adları ve 23/43 toplamları paylaşılan afişleri izler. Kişisel profillerdeki ek kurumlar, bu afiş kaydının toplamlarını değiştirmez.':'Kurumlar ve ülke sayıları, 2026–2028 araştırma ağı afişlerinde yer alan bilgiler esas alınarak derlenmiştir. Araştırmacıların kişisel profillerinde başka kurum bağlantıları da bulunabilir.',
 }
 # Important simplifications: remove habitual draft-editor disclaimers from public copy.
 REMOVE_FRAGMENTS=[

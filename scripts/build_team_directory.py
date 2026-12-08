@@ -2,7 +2,7 @@
 """Extend the existing bilingual site with approved affiliations and research-network records."""
 from pathlib import Path
 from html import escape as e
-import copy,json,shutil,re,base64,lzma,hashlib
+import copy,json,shutil,re
 from bs4 import BeautifulSoup as Soup
 from build_bilingual import metadata,build_index
 ROOT=Path(__file__).resolve().parents[1];SITE=ROOT/'_site';BASE='https://huseyinates38.github.io/'
@@ -117,9 +117,9 @@ def research_interest(lang,compact=False):
 def network_intro(lang,full=False):
  url='research-network.html';prefix='../' if lang=='tr' else ''
  heading=pick(('A network of research connections','Araştırma bağlantılarından oluşan bir ağ'),lang)
- text=pick(('The supplied 2026–2028 network posters cover 22 countries and 43 institutions, across COST proposals, publication collaborations, projects and exploratory discussions. These are individual academic connections, not a claim that all institutions are formal or funded partners.','Paylaşılan 2026–2028 ağ afişleri; COST başvuruları, yayın iş birlikleri, projeler ve görüşmeler kapsamında 22 ülke ve 43 kurumu kapsıyor. Bunlar bireysel akademik bağlantılardır; tüm kurumların resmî veya fonlanan proje ortağı olduğu anlamına gelmez.'),lang)
- stats='<div class="network-stats"><div><strong>22</strong><span>'+pick(('countries','ülke'),lang)+'</span></div><div><strong>43</strong><span>'+pick(('institutions','kurum'),lang)+'</span></div><div><strong>2026–2028</strong><span>'+pick(('poster reference period','afişin referans dönemi'),lang)+'</span></div></div>'
- img=f'<a href="{prefix}assets/network/research-network-{lang}.svg" class="network-preview" target="_blank" rel="noopener"><img src="{prefix}assets/network/research-network-{lang}.svg" alt="'+pick(('Research-network poster with 22 countries and 43 institutions; the complete readable list follows on the network page.','22 ülke ve 43 kurumu gösteren araştırma ağı afişi; okunabilir kurum listesi ağ sayfasında yer alır.'),lang)+'" width="1440" height="1017" loading="lazy" decoding="async"/><span>'+pick(('Open the poster at full size ↗','Afişi tam boyutta aç ↗'),lang)+'</span></a>'
+ text=pick(('The supplied 2026–2028 network posters cover 23 countries and 43 institutions, across COST proposals, publication collaborations, projects and exploratory discussions. These are individual academic connections, not a claim that all institutions are formal or funded partners.','Paylaşılan 2026–2028 ağ afişleri; COST başvuruları, yayın iş birlikleri, projeler ve görüşmeler kapsamında 23 ülke ve 43 kurumu kapsıyor. Bunlar bireysel akademik bağlantılardır; tüm kurumların resmî veya fonlanan proje ortağı olduğu anlamına gelmez.'),lang)
+ stats='<div class="network-stats"><div><strong>23</strong><span>'+pick(('countries','ülke'),lang)+'</span></div><div><strong>43</strong><span>'+pick(('institutions','kurum'),lang)+'</span></div><div><strong>2026–2028</strong><span>'+pick(('poster reference period','afişin referans dönemi'),lang)+'</span></div></div>'
+ img=f'<a href="{prefix}assets/network/research-network-{lang}.webp" class="network-preview" target="_blank" rel="noopener"><img src="{prefix}assets/network/research-network-{lang}.webp" alt="'+pick(('Research-network poster with 23 countries and 43 institutions; the complete readable list follows on the network page.','23 ülke ve 43 kurumu gösteren araştırma ağı afişi; okunabilir kurum listesi ağ sayfasında yer alır.'),lang)+'" width="2048" height="1446" loading="lazy" decoding="async"/><span>'+pick(('Open the poster at full size ↗','Afişi tam boyutta aç ↗'),lang)+'</span></a>'
  if not full:return section('<div class="network-callout"><div><p class="eyebrow">'+pick(('International academic network','Uluslararası akademik ağ'),lang)+'</p><h2>'+heading+'</h2>'+stats+'<p>'+text+'</p>'+link(pick(('Explore the collaboration network','İş birliği ağını incele'),lang),url,'btn')+'</div>'+img+'</div>','research-network','muted')
  return '<section class="pagehero"><div class="container"><p class="eyebrow">'+pick(('Research group / International connections','Çalışma grubu / Uluslararası bağlantılar'),lang)+'</p><h1>'+pick(('International research<br/><em>connections.</em>','Uluslararası araştırma<br/><em>bağlantıları.</em>'),lang)+'</h1><p class="lead">'+text+'</p>'+stats+'</div></section>'+section(img+'<div class="buttonrow">'+link(pick(('English poster · PDF','İngilizce afiş · PDF'),lang),prefix+'downloads/research-network-en.pdf','btn alt')+link(pick(('Turkish poster · PDF','Türkçe afiş · PDF'),lang),prefix+'downloads/research-network-tr.pdf','btn alt')+'</div><p class="v3-small">'+pick(('Web-optimised renderings of the two supplied posters. The poster period is not the grant period of every activity. Current funding and completion statuses remain on the project pages.','Paylaşılan iki afişin web için optimize edilmiş gösterimleri. Afişteki dönem, her faaliyetin destek süresi değildir. Güncel destek ve tamamlanma durumları ilgili proje sayfalarında korunur.'),lang)+'</p>')
 
@@ -128,11 +128,11 @@ def network_page(template,lang):
  parts=[]
  for code,names in DATA['network']:
   display=names
-  if lang=='en' and code=='TR':display=['Kırşehir Ahi Evran University','Atatürk University','Nevşehir Hacı Bektaş Veli University','Tokat Gaziosmanpaşa University','Istanbul Technical University (ITU)','Boğaziçi University','Marmara University','Istanbul Okan University']
+  if lang=='en' and code=='TR':display=['Kırşehir Ahi Evran University','Atatürk University','Nevşehir Hacı Bektaş Veli University','Istanbul Technical University (ITU)','Boğaziçi University','Marmara University','Istanbul Okan University']
   parts.append('<article class="network-country"><h3>'+country(code,lang)+'</h3><ul>'+''.join('<li>'+e(n)+'</li>' for n in display)+'</ul></article>')
  legend='<div class="network-legend">'+''.join('<span>'+e(pick(x,lang))+'</span>' for x in [('COST proposal','COST başvurusu'),('Publication collaborations','Yayın iş birlikleri'),('Projects / proposals','Projeler / başvurular'),('Proposal / discussion','Başvuru / görüşme')])+'</div>'
  search='<label for="network-query">'+pick(('Find a country or institution','Ülke veya kurum ara'),lang)+'</label><input id="network-query" type="search" placeholder="'+pick(('Country or institution name','Ülke veya kurum adı'),lang)+'"/><p id="network-count" aria-live="polite"></p>'
- body=network_intro(lang,True)+section('<h2>'+pick(('Country & institution directory','Ülke ve kurum dizini'),lang)+'</h2>'+legend+'<p>'+pick(('Names and the 22/43 totals follow the supplied posters. Additional affiliations on individual profiles do not change this poster snapshot.','Kurum adları ve 22/43 toplamları paylaşılan afişleri izler. Kişisel profillerdeki ek kurumlar, bu afiş kaydının toplamlarını değiştirmez.'),lang)+'</p><div class="directory-tools">'+search+'</div><div class="network-country-grid">'+''.join(parts)+'</div>','network-directory','muted')
+ body=network_intro(lang,True)+section('<h2>'+pick(('Country & institution directory','Ülke ve kurum dizini'),lang)+'</h2>'+legend+'<p>'+pick(('Names and the 23/43 totals follow the supplied posters. Additional affiliations on individual profiles do not change this poster snapshot.','Kurum adları ve 23/43 toplamları paylaşılan afişleri izler. Kişisel profillerdeki ek kurumlar, bu afiş kaydının toplamlarını değiştirmez.'),lang)+'</p><div class="directory-tools">'+search+'</div><div class="network-country-grid">'+''.join(parts)+'</div>','network-directory','muted')
  body+=section('<h2>'+pick(('Start a conversation','Birlikte çalışma için iletişim'),lang)+'</h2><p>'+pick(('The form linked in the supplied poster is hosted by Tally. Opening it leaves this website; information is submitted only when you choose to send the form.','Paylaşılan afişteki form Tally üzerinde barındırılıyor. Bağlantı bu siteden ayrılır; bilgiler ancak formu göndermeyi seçtiğinizde iletilir.'),lang)+'</p><div class="buttonrow">'+link(pick(('Research-group interest form','Çalışma grubu ilgi formu'),lang),'https://tally.so/r/Eq51Jr','btn')+link(pick(('Research team','Araştırma ekibi'),lang),'team.html','btn alt')+'</div>')
  body+=research_interest(lang)
  return shell(template,'research-network.html',lang,body)
@@ -275,15 +275,21 @@ def main():
  for name in ['team-directory.css','team-directory.js']:shutil.copy2(ROOT/'assets'/name,SITE/'assets'/name)
  (SITE/'assets/qr').mkdir(parents=True,exist_ok=True)
  shutil.copy2(ROOT/'assets/qr/research-group-interest.png',SITE/'assets/qr/research-group-interest.png')
- # Optimised source-derived vectors share a compact archive; no private input files are copied.
- packed=''.join(p.read_text().strip() for p in sorted((ROOT/'content').glob('network-posters-*.b64')))
- assert hashlib.sha256(packed.encode()).hexdigest()=='66bf789cb01045a9afb1d6d191de0c809863db3d0b25b8760b3ae76434389dcc', 'Poster transfer checksum mismatch'
- posters=json.loads(lzma.decompress(base64.b64decode(packed)))
+ # Publish the owner-supplied posters unchanged and refresh the existing PDF downloads.
+ from PIL import Image
+ from reportlab.lib.utils import ImageReader
+ from reportlab.pdfgen.canvas import Canvas
  (SITE/'assets/network').mkdir(exist_ok=True)
- import cairosvg
- for name,svg in posters.items():
-  (SITE/'assets/network'/name).write_text(svg)
-  cairosvg.svg2pdf(bytestring=svg.encode(),write_to=str(SITE/'downloads'/name.replace('.svg','.pdf')))
+ for lang in ('en','tr'):
+  source=ROOT/'assets/network'/f'research-network-{lang}.webp'
+  shutil.copy2(source,SITE/'assets/network'/source.name)
+  with Image.open(source) as poster:
+   width,height=(value*.75 for value in poster.size)
+   pdf=Canvas(str(SITE/'downloads'/f'research-network-{lang}.pdf'),pagesize=(width,height),pageCompression=1,invariant=1)
+   pdf.setTitle('Hüseyin Ateş · '+('Uluslararası Akademik İş Birliği Ağı' if lang=='tr' else 'International Academic Collaboration Network')+' · 2026–2028')
+   pdf.setAuthor('Hüseyin Ateş')
+   pdf.drawImage(ImageReader(poster),0,0,width=width,height=height)
+   pdf.showPage();pdf.save()
  sync_cv()
  localized={}
  for lang in ['en','tr']:
@@ -324,7 +330,7 @@ def main():
   # Proposed team membership stays attached to the submitted AÜB application.
   s=docs['proposal-turkiye-uae-stem.html'];s.main.append(fragment(section('<h2>'+pick(('Proposed research team','Önerilen araştırma ekibi'),lang)+'</h2><p>'+pick(('Team listed in the supplied application: Hüseyin Ateş (coordinator), Kibar Gül (NEVÜ), Naciye Somuncu Demir (TOGÜ), Ahmet Sami Konca (UAEU), and independent researcher Yeşim Taktat Ateş.','Paylaşılan başvurudaki ekip: Hüseyin Ateş (yürütücü), Kibar Gül (NEVÜ), Naciye Somuncu Demir (TOGÜ), Ahmet Sami Konca (UAEU) ve bağımsız araştırmacı Yeşim Taktat Ateş.'),lang)+'</p>'+link(pick(('People and affiliations','Ekip ve kurumlar'),lang),'team.html#project-researchers'),'proposal-team')))
   s=docs['project-vr-stem-vietnam.html'];s.main.append(fragment(section('<h2>'+pick(('Research connection in Vietnam','Vietnam’daki araştırma bağlantısı'),lang)+'</h2>'+link('Bui Van Hong · HCM-UTE','person-bui-van-hong.html')+'<p>'+pick(('This project remains completed; the collaboration profile does not reopen the project.','Proje tamamlanmış durumdadır; araştırmacı profili eklenmesi projenin yeniden başladığı anlamına gelmez.'),lang)+'</p>')))
-  docs['research.html'].main.append(fragment(section('<h2>'+pick(('International research network','Uluslararası araştırma ağı'),lang)+'</h2>'+link(pick(('22 countries · 43 institutions','22 ülke · 43 kurum'),lang),'research-network.html'))))
+  docs['research.html'].main.append(fragment(section('<h2>'+pick(('International research network','Uluslararası araştırma ağı'),lang)+'</h2>'+link(pick(('23 countries · 43 institutions','23 ülke · 43 kurum'),lang),'research-network.html'))))
   fix_1002_titles(docs,lang)
   if lang=='tr':
    from turkish_editorial import polish
@@ -342,7 +348,7 @@ def main():
    alts=''.join(f'<xhtml:link rel="alternate" hreflang="{code}" href="{BASE}{prefix}{name}"/>' for code,prefix in [('en',''),('tr','tr/'),('x-default','')])
    urls.append(f'<url><loc>{BASE}'+('tr/' if lang=='tr' else '')+name+'</loc>'+alts+'<lastmod>2026-11-13</lastmod></url>')
  (SITE/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">'+''.join(urls)+'</urlset>')
- (SITE/'quality-report.json').write_text(json.dumps({'release':'4.6','language_pairs':len(localized['en']),'people_profiles':num,'countries_in_source_posters':22,'institutions_in_source_posters':43,'photos_added':0,'limits':'Countries identify institutional location; logos are not endorsements. Proposal and completed-project statuses are preserved.'},indent=2))
+ (SITE/'quality-report.json').write_text(json.dumps({'release':'4.6','language_pairs':len(localized['en']),'people_profiles':num,'countries_in_source_posters':23,'institutions_in_source_posters':43,'photos_added':0,'limits':'Countries identify institutional location; logos are not endorsements. Proposal and completed-project statuses are preserved.'},indent=2))
  print('TEAM DIRECTORY BUILT',num,'profiles;',manifest['page_count'],'pages')
 
 if __name__=='__main__':main()

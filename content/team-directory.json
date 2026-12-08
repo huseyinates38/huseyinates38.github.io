@@ -88,6 +88,10 @@
     "AU": [
       "Australia",
       "Avustralya"
+    ],
+    "CN": [
+      "China",
+      "Çin"
     ]
   },
   "institutions": {
@@ -818,7 +822,6 @@
         "Kırşehir Ahi Evran Üniversitesi",
         "Atatürk Üniversitesi",
         "Nevşehir Hacı Bektaş Veli Üniversitesi",
-        "Tokat Gaziosmanpaşa Üniversitesi",
         "İstanbul Teknik Üniversitesi (İTÜ)",
         "Boğaziçi Üniversitesi",
         "Marmara Üniversitesi",
@@ -841,6 +844,12 @@
       "AU",
       [
         "Curtin University"
+      ]
+    ],
+    [
+      "CN",
+      [
+        "Beijing Normal University"
       ]
     ]
   ],

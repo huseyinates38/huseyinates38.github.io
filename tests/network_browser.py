@@ -33,7 +33,7 @@ def main():
     page.set_viewport_size({'width':width,'height':950})
     for pre in ['','tr/']:
      load(pre+'research-network.html')
-     assert page.locator('.network-country:not([hidden])').count()==22
+     assert page.locator('.network-country:not([hidden])').count()==23
      assert ('ülke' if pre else 'countries') in page.locator('#network-count').inner_text()
      page.locator('#network-query').fill('Wageningen')
      assert page.locator('.network-country:not([hidden])').count()==1
@@ -43,10 +43,10 @@ def main():
       expected=page.evaluate('(q)=>[...document.querySelectorAll(".network-country")].filter(x=>x.textContent.includes(q)).length',q)
       assert page.locator('.network-country:not([hidden])').count()==expected,(pre,q)
       assert page.locator('#network-no-results').is_visible()==(expected==0)
-      assert page.locator('#network-count').inner_text().startswith(f'{expected} / 22' if pre else f'Showing {expected} of 22')
+      assert page.locator('#network-count').inner_text().startswith(f'{expected} / 23' if pre else f'Showing {expected} of 23')
       report['network_query_checks']+=1
      page.locator('#network-reset').click()
-     assert page.locator('.network-country:not([hidden])').count()==22
+     assert page.locator('.network-country:not([hidden])').count()==23
      assert page.locator('#network-no-results').is_hidden()
      assert page.locator('#network-query').input_value()=='';report['network_reset_checks']+=1
      for name in ['research-network.html','person-gokhan-ince.html','person-elena-novak.html','person-bui-van-hong.html','person-marc-romero-carbonell.html','team.html','resource-use.html']:

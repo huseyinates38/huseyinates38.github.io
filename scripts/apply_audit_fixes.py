@@ -155,7 +155,7 @@ def team(s,tr):
  for p in s.select('main p'):
   t=p.get_text(' ',strip=True)
   if 'supplied posters' in t or 'paylaşılan afiş' in t or 'afiş kaydının' in t:
-   if '43' in t or '22' in t:text(p,pair(tr,'The network spans 22 countries and 43 institutions, encompassing manuscript collaboration, research development and scholarly exchange. Current activities are described in the researcher profiles.','Araştırma ağı 22 ülke ve 43 kurumu kapsar; ortak makale hazırlığı, araştırma geliştirme ve akademik iletişimden oluşur. Güncel çalışmalar araştırmacı profillerinde açıklanır.'))
+   if '43' in t or '23' in t:text(p,pair(tr,'The network spans 23 countries and 43 institutions, encompassing manuscript collaboration, research development and scholarly exchange. Current activities are described in the researcher profiles.','Araştırma ağı 23 ülke ve 43 kurumu kapsar; ortak makale hazırlığı, araştırma geliştirme ve akademik iletişimden oluşur. Güncel çalışmalar araştırmacı profillerinde açıklanır.'))
 
 
 def cleanup(s,name,tr):
@@ -235,8 +235,8 @@ def cleanup(s,name,tr):
  if name in ['team.html','research-network.html']:
   for p in s.select('main p'):
    t=p.get_text(' ',strip=True)
-   if ('22' in t and '43' in t and ('posters' in t or 'afiş' in t)):
-    text(p,pair(tr,'The research network encompasses 43 institutions in 22 countries through publication collaborations, research development, COST proposals and academic exchange. Activities and their current stages are described in the relevant researcher and project profiles.','Araştırma ağı; yayın iş birlikleri, araştırma geliştirme, COST başvuruları ve akademik iletişim yoluyla 22 ülkeden 43 kurumu kapsar. Çalışmalar ve güncel aşamaları, ilgili araştırmacı ve proje sayfalarında açıklanır.'))
+   if ('23' in t and '43' in t and ('posters' in t or 'afiş' in t)):
+    text(p,pair(tr,'The research network encompasses 43 institutions in 23 countries through publication collaborations, research development, COST proposals and academic exchange. Activities and their current stages are described in the relevant researcher and project profiles.','Araştırma ağı; yayın iş birlikleri, araştırma geliştirme, COST başvuruları ve akademik iletişim yoluyla 23 ülkeden 43 kurumu kapsar. Çalışmalar ve güncel aşamaları, ilgili araştırmacı ve proje sayfalarında açıklanır.'))
    elif 'posters' in t and 'Additional affiliations' in t or 'Kurumlar ve ülke sayıları, 2026–2028' in t:
     text(p,pair(tr,'The directory represents the 2026–2028 research-network overview. Individual profiles describe current affiliations and the type of collaboration.','Dizin, araştırma ağının 2026–2028 dönemine ilişkin görünümünü sunar. Güncel kurum bilgileri ve iş birliğinin türü, kişisel profillerde açıklanır.'))
  if name in ['site-notes.html','accessibility.html']:

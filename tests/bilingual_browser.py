@@ -115,12 +115,12 @@ def main():
       assert page.locator('.research-join-qr img').count()==1
       report['interactions'].append('Interest form and QR link in team and join page')
       load('tr/research-network.html')
-      assert page.locator('.network-country').count()==22
+      assert page.locator('.network-country').count()==23
       assert page.locator('.network-country li').count()==43
       page.locator('#network-query').fill('Vietnam')
       assert page.locator('.network-country:visible').count()==1
       assert page.locator('a[data-site-lang="en"]').get_attribute('href')=='../research-network.html'
-      report['interactions'].append('Bilingual source-derived network poster and searchable 22-country 43-institution directory')
+      report['interactions'].append('Bilingual source-derived network poster and searchable 23-country 43-institution directory')
       assert not report['errors'],report['errors']
       browser.close()
   finally:
