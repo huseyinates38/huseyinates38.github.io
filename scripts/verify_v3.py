@@ -5,7 +5,7 @@ No automated test claims full WCAG or academic-content validation.
 from pathlib import Path
 import argparse, concurrent.futures, csv, hashlib, json, re, sys, zipfile
 from urllib.parse import urlsplit, unquote
-from urllib.request import Request,urlopen
+from urllib.request import HTTPRedirectHandler, Request, build_opener
 from urllib.error import HTTPError
 from bs4 import BeautifulSoup as Soup
 
@@ -56,6 +56,18 @@ def validate():
     (SITE/'quality-report.json').write_text(json.dumps(report,indent=2))
     print('V3 RELEASE GATE PASSED:',json.dumps(report))
 
+def excluded_link_source(url):
+    host=(urlsplit(url).hostname or '').rstrip('.').lower()
+    return host.startswith('scholar.google.') or host=='scholar.googleusercontent.com'
+
+
+class AuditRedirectHandler(HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        if excluded_link_source(newurl):
+            raise HTTPError(req.full_url, code, 'Redirect to excluded source', headers, fp)
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
 def link_audit():
     """Report, do not conflate access restrictions or timeouts with broken DOI records."""
     links=set()
@@ -63,11 +75,16 @@ def link_audit():
         s=Soup(p.read_text(),'html.parser')
         links.update(a['href'] for a in s.select('a[href]') if a['href'].startswith('https://'))
     def check(url):
+        # Preserve the public navigation link without using it as a validation source.
+        if excluded_link_source(url):
+            return {'url':url,'status':None,'result':'excluded-source'}
         try:
             req=Request(url,headers={'User-Agent':'Academic-site-link-audit/3.0'},method='HEAD')
-            with urlopen(req,timeout=15) as response:
+            with build_opener(AuditRedirectHandler()).open(req,timeout=15) as response:
                 return {'url':url,'status':response.status,'result':'reachable','resolved':response.geturl()}
         except HTTPError as exc:
+            if exc.reason=='Redirect to excluded source':
+                return {'url':url,'status':exc.code,'result':'excluded-source-redirect'}
             label='access-restricted-or-rate-limited' if exc.code in [401,403,429] else 'requires-manual-review'
             return {'url':url,'status':exc.code,'result':label}
         except Exception as exc:return {'url':url,'status':None,'result':'inconclusive','detail':type(exc).__name__}
